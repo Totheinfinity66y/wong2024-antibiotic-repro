@@ -1,0 +1,7 @@
+split,seed,jaccard_top50,jaccard_top100,gnn_only_top50
+random,42,0.266,0.342,29
+random,43,0.124,0.205,39
+random,44,0.176,0.235,35
+scaffold,42,0.266,0.212,29
+scaffold,43,0.333,0.266,25
+scaffold,44,0.299,0.258,27

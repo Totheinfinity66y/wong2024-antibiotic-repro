@@ -1,0 +1,137 @@
+{
+  "random_42": {
+    "train": {
+      "rows": 31298,
+      "actives": 404,
+      "active_fraction": 0.0129
+    },
+    "val": {
+      "rows": 3913,
+      "actives": 50,
+      "active_fraction": 0.0128
+    },
+    "test": {
+      "rows": 3913,
+      "actives": 51,
+      "active_fraction": 0.013
+    },
+    "scaffold_overlap_train_test": 1469,
+    "scaffold_overlap_train_val": 1463,
+    "unique_scaffolds": 7415,
+    "moved_scaffold_groups": {}
+  },
+  "random_43": {
+    "train": {
+      "rows": 31298,
+      "actives": 404,
+      "active_fraction": 0.0129
+    },
+    "val": {
+      "rows": 3913,
+      "actives": 50,
+      "active_fraction": 0.0128
+    },
+    "test": {
+      "rows": 3913,
+      "actives": 51,
+      "active_fraction": 0.013
+    },
+    "scaffold_overlap_train_test": 1446,
+    "scaffold_overlap_train_val": 1464,
+    "unique_scaffolds": 7415,
+    "moved_scaffold_groups": {}
+  },
+  "random_44": {
+    "train": {
+      "rows": 31298,
+      "actives": 404,
+      "active_fraction": 0.0129
+    },
+    "val": {
+      "rows": 3913,
+      "actives": 50,
+      "active_fraction": 0.0128
+    },
+    "test": {
+      "rows": 3913,
+      "actives": 51,
+      "active_fraction": 0.013
+    },
+    "scaffold_overlap_train_test": 1494,
+    "scaffold_overlap_train_val": 1480,
+    "unique_scaffolds": 7415,
+    "moved_scaffold_groups": {}
+  },
+  "scaffold_42": {
+    "train": {
+      "rows": 31299,
+      "actives": 196,
+      "active_fraction": 0.0063
+    },
+    "val": {
+      "rows": 3912,
+      "actives": 154,
+      "active_fraction": 0.0394
+    },
+    "test": {
+      "rows": 3913,
+      "actives": 155,
+      "active_fraction": 0.0396
+    },
+    "scaffold_overlap_train_test": 0,
+    "scaffold_overlap_train_val": 0,
+    "unique_scaffolds": 7415,
+    "moved_scaffold_groups": {
+      "to_val": [],
+      "to_test": []
+    }
+  },
+  "scaffold_43": {
+    "train": {
+      "rows": 31299,
+      "actives": 196,
+      "active_fraction": 0.0063
+    },
+    "val": {
+      "rows": 3912,
+      "actives": 154,
+      "active_fraction": 0.0394
+    },
+    "test": {
+      "rows": 3913,
+      "actives": 155,
+      "active_fraction": 0.0396
+    },
+    "scaffold_overlap_train_test": 0,
+    "scaffold_overlap_train_val": 0,
+    "unique_scaffolds": 7415,
+    "moved_scaffold_groups": {
+      "to_val": [],
+      "to_test": []
+    }
+  },
+  "scaffold_44": {
+    "train": {
+      "rows": 31299,
+      "actives": 196,
+      "active_fraction": 0.0063
+    },
+    "val": {
+      "rows": 3912,
+      "actives": 154,
+      "active_fraction": 0.0394
+    },
+    "test": {
+      "rows": 3913,
+      "actives": 155,
+      "active_fraction": 0.0396
+    },
+    "scaffold_overlap_train_test": 0,
+    "scaffold_overlap_train_val": 0,
+    "unique_scaffolds": 7415,
+    "moved_scaffold_groups": {
+      "to_val": [],
+      "to_test": []
+    }
+  }
+}

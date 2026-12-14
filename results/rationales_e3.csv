@@ -1,0 +1,9 @@
+smiles,score,rationale,rationale_score
+Cc1nnc(SCC2=C(C(=O)O)N3C(=O)C(NC(=O)c4c(Cl)cnn4C)C3SC2)s1,0.832,O=C1N2C([CH:1]=O)=[CH:1]CSC2[CH2:1]1,0.306
+Cc1nnc(SCC2=C(C(=O)O)N3C(=O)C(NC(=O)C(C)Cn4cc(Cl)cn4)C3SC2)s1,0.811,O=C1N2C([CH:1]=O)=[CH:1]CSC2[CH2:1]1,0.306
+CON=C(C(=O)NC1C(=O)N2C(C(=O)O)=C(CSc3nnc(C)s3)CSC12)c1csc(N)n1,0.837,O[CH2:1]C1=C(CS[CH3:1])CS[CH2:1][NH:1]1,0.132
+Cc1nnc(SCC2=C(C(=O)O)N3C(=O)C(NC(=O)CCCn4cc([N+](=O)[O-])cn4)C3SC2)s1,0.769,O=[N+]([O-])c1cnn([CH3:1])c1,0.149
+CC(=O)OCC1=C(C(=O)O)N2C(=O)C(NC(=O)Cn3ncc([N+](=O)[O-])c3C)C2SC1,0.718,O=[N+]([O-])c1cnn([CH3:1])[cH:1]1,0.149
+CC(=O)OCC1=C(C(=O)O)N2C(=O)C(NC(=O)c3ccc(COc4ccc(F)cc4F)o3)C2SC1,0.679,O=C1C(N[CH:1]=O)C2SC[CH:1]=[CH:1]N12,0.364
+O=c1ssc(Cl)c1Cl,0.7,,
+CSc1c(F)cc(NC(=O)N2CCN3CCOCC3C2)cc1F,0.526,CSc1c(F)c[cH:1]cc1F,0.178

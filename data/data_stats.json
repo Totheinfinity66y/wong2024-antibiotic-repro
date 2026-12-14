@@ -1,0 +1,17 @@
+{
+  "source": {
+    "train_rows": 39312,
+    "train_active": 512,
+    "train_active_fraction": 0.013024,
+    "test_rows": 283
+  },
+  "cleaning": {
+    "invalid_train": 0,
+    "invalid_test": 0,
+    "duplicate_rows_removed": 188,
+    "label_conflicts_on_same_structure": 2,
+    "clean_train_rows": 39124,
+    "clean_train_active": 505,
+    "clean_test_rows": 283
+  }
+}

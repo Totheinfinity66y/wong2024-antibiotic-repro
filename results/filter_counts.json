@@ -1,0 +1,15 @@
+{
+  "hits_csv_rows": 3646,
+  "after_pains_brenk": 2209,
+  "training_actives_used": 512,
+  "after_tanimoto_lt_0_5": 1346,
+  "after_beta_lactam": 80,
+  "after_quinolone": 5,
+  "after_beta_lactam_quinolone": 1261,
+  "reference_sequence": [
+    3646,
+    1261,
+    186
+  ],
+  "rationales_csv_rows": 186
+}

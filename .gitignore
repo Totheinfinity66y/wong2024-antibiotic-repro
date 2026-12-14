@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# Local caches, checkpoints, training runs and logs
+_cache/
+runs/
+logs/
+
+# Large intermediate data (regenerate with the scripts)
+data/features/
+data/splits/*.csv
+results/interpret_input_*.csv
+results/*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

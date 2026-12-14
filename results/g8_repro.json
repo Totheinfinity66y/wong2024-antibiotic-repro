@@ -1,0 +1,10 @@
+{
+  "fold": "random_42",
+  "n_test": 3913,
+  "pr_auc_original": 0.423,
+  "pr_auc_repeat": 0.423,
+  "pr_auc_delta": 0.0,
+  "spearman": 1.0,
+  "top50_jaccard": 1.0,
+  "gate_pass": true
+}

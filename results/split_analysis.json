@@ -1,0 +1,236 @@
+{
+  "all": {
+    "rows": 39124,
+    "actives": 505,
+    "groups": 6838,
+    "groups_with_active": 317,
+    "mean_group_rows": 5.72,
+    "median_rows_of_active_groups": 2.0,
+    "actives_in_groups_ge_50_rows": 55,
+    "rows_in_groups_ge_50": 11005,
+    "actives_in_groups_lt_10_rows": 370,
+    "rows_in_groups_lt_10": 14891,
+    "largest_groups": [
+      {
+        "scaf": "c1ccccc1",
+        "rows": 871,
+        "actives": 15
+      },
+      {
+        "scaf": "",
+        "rows": 578,
+        "actives": 5
+      },
+      {
+        "scaf": "O=C1NCCC(CNCc2ccccc2)OCCCCCOc2ccc(NS(=O)(=O)c3ccccc3)cc21",
+        "rows": 362,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNCc1ccccc1)OCCCCCO2",
+        "rows": 305,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNS(=O)(=O)c1ccccc1)OCCCCCO2",
+        "rows": 304,
+        "actives": 0
+      }
+    ]
+  },
+  "train_scaffold_42": {
+    "rows": 31299,
+    "actives": 196,
+    "groups": 1723,
+    "groups_with_active": 65,
+    "mean_group_rows": 18.17,
+    "median_rows_of_active_groups": 13.0,
+    "actives_in_groups_ge_50_rows": 50,
+    "rows_in_groups_ge_50": 10427,
+    "actives_in_groups_lt_10_rows": 66,
+    "rows_in_groups_lt_10": 7644,
+    "largest_groups": [
+      {
+        "scaf": "c1ccccc1",
+        "rows": 871,
+        "actives": 15
+      },
+      {
+        "scaf": "O=C1NCCC(CNCc2ccccc2)OCCCCCOc2ccc(NS(=O)(=O)c3ccccc3)cc21",
+        "rows": 362,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNCc1ccccc1)OCCCCCO2",
+        "rows": 305,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNS(=O)(=O)c1ccccc1)OCCCCCO2",
+        "rows": 304,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(NCC1CCNC(=O)c2cc(NS(=O)(=O)c3ccccc3)ccc2OCCCCCO1)Nc1ccccc1",
+        "rows": 263,
+        "actives": 0
+      }
+    ]
+  },
+  "val_scaffold_42": {
+    "rows": 3912,
+    "actives": 154,
+    "groups": 1764,
+    "groups_with_active": 101,
+    "mean_group_rows": 2.22,
+    "median_rows_of_active_groups": 2.0,
+    "actives_in_groups_ge_50_rows": 0,
+    "rows_in_groups_ge_50": 0,
+    "actives_in_groups_lt_10_rows": 154,
+    "rows_in_groups_lt_10": 3896,
+    "largest_groups": [
+      {
+        "scaf": "",
+        "rows": 16,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C1NCCO1",
+        "rows": 5,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C1OC(c2ccccc2)C(c2ccccc2)N2C1C(C(=O)N1CCCCCCC1)C1(C(=O)Nc3ccc(C#Cc4ccccc4)cc31)C2c1ccccc1",
+        "rows": 5,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C1OC2CC(CC=CC(OC3CCC(OC4CCCCO4)CO3)CC=CC=C3COC4CC=CC1C34)OC1(C=CCCO1)C2",
+        "rows": 5,
+        "actives": 1
+      },
+      {
+        "scaf": "O=C1OCCCC=CC2OC34C=CCN(c5ccc6ccccc6c5)C(=O)C3NC(=O)C4C12",
+        "rows": 5,
+        "actives": 0
+      }
+    ]
+  },
+  "test_scaffold_42": {
+    "rows": 3913,
+    "actives": 155,
+    "groups": 3352,
+    "groups_with_active": 151,
+    "mean_group_rows": 1.17,
+    "median_rows_of_active_groups": 1.0,
+    "actives_in_groups_ge_50_rows": 5,
+    "rows_in_groups_ge_50": 562,
+    "actives_in_groups_lt_10_rows": 150,
+    "rows_in_groups_lt_10": 3351,
+    "largest_groups": [
+      {
+        "scaf": "",
+        "rows": 562,
+        "actives": 5
+      },
+      {
+        "scaf": "C=C1[N-]O[NH+]=C1CNCc1cno[nH+]1",
+        "rows": 1,
+        "actives": 0
+      },
+      {
+        "scaf": "C=C1[NH2+]c2ccccc2NC1=O",
+        "rows": 1,
+        "actives": 0
+      },
+      {
+        "scaf": "C=C1c2ccccc2C(=O)C2=CC3C(=O)C=CCC3CC12",
+        "rows": 1,
+        "actives": 0
+      },
+      {
+        "scaf": "C=C1c2ccccc2C(=O)C2=CC3C=CC(=O)CC3CC12",
+        "rows": 1,
+        "actives": 0
+      }
+    ]
+  },
+  "train_random_42": {
+    "rows": 31298,
+    "actives": 404,
+    "groups": 6022,
+    "groups_with_active": 270,
+    "mean_group_rows": 5.2,
+    "median_rows_of_active_groups": 1.0,
+    "actives_in_groups_ge_50_rows": 31,
+    "rows_in_groups_ge_50": 7118,
+    "actives_in_groups_lt_10_rows": 320,
+    "rows_in_groups_lt_10": 12449,
+    "largest_groups": [
+      {
+        "scaf": "c1ccccc1",
+        "rows": 695,
+        "actives": 12
+      },
+      {
+        "scaf": "",
+        "rows": 461,
+        "actives": 4
+      },
+      {
+        "scaf": "O=C1NCCC(CNCc2ccccc2)OCCCCCOc2ccc(NS(=O)(=O)c3ccccc3)cc21",
+        "rows": 284,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNCc1ccccc1)OCCCCCO2",
+        "rows": 237,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNS(=O)(=O)c1ccccc1)OCCCCCO2",
+        "rows": 235,
+        "actives": 0
+      }
+    ]
+  },
+  "test_random_42": {
+    "rows": 3913,
+    "actives": 51,
+    "groups": 1887,
+    "groups_with_active": 45,
+    "mean_group_rows": 2.07,
+    "median_rows_of_active_groups": 1.0,
+    "actives_in_groups_ge_50_rows": 2,
+    "rows_in_groups_ge_50": 146,
+    "actives_in_groups_lt_10_rows": 47,
+    "rows_in_groups_lt_10": 3263,
+    "largest_groups": [
+      {
+        "scaf": "c1ccccc1",
+        "rows": 93,
+        "actives": 2
+      },
+      {
+        "scaf": "",
+        "rows": 53,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNCc1ccccc1)OCCCCCO2",
+        "rows": 44,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C1NCCC(CNCc2ccccc2)OCCCCCOc2ccc(NS(=O)(=O)c3ccccc3)cc21",
+        "rows": 38,
+        "actives": 0
+      },
+      {
+        "scaf": "O=C(Nc1ccccc1)Nc1ccc2c(c1)C(=O)NCCC(CNS(=O)(=O)c1ccccc1)OCCCCCO2",
+        "rows": 34,
+        "actives": 0
+      }
+    ]
+  }
+}

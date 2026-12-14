@@ -1,0 +1,32 @@
+{
+  "G3_prediction": {
+    "value": 0.409162,
+    "expected": 0.409,
+    "tolerance": 0.005,
+    "pass": true
+  },
+  "G4_rationale": {
+    "smiles": "['CC1N(C2C=CC(F)=C(Cl)C=2)N=NC=1C(NCC1(C(=O)O)CCOCC1)=O']",
+    "score": 0.409,
+    "rationale": "O=C(N[CH3:1])c1nnn(-c2ccc(F)c(Cl)c2)[cH:1]1",
+    "rationale_score": 0.138,
+    "expected_score": 0.138,
+    "tolerance": 0.005,
+    "pass": true
+  },
+  "G5_filtering": {
+    "counts": {
+      "hits_csv_rows": 3646,
+      "after_pains_brenk": 2209,
+      "after_tanimoto_lt_0_5": 1346,
+      "after_beta_lactam": 80,
+      "after_quinolone": 5,
+      "after_beta_lactam_quinolone": 1261
+    },
+    "reference": [
+      3646,
+      1261,
+      186
+    ]
+  }
+}

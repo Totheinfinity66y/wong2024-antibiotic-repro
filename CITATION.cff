@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this reproduction, please cite the original paper and this repository."
+title: "Reproduction of Wong et al. (2024): explainable deep learning for antibiotic discovery"
+abstract: "Local reproduction of the Chemprop D-MPNN antibiotic-discovery pipeline, plus a controlled random-vs-scaffold split comparison against Morgan-fingerprint random forests."
+type: software
+authors:
+  - family-names: Jiang
+    given-names: Zhuorui
+  - family-names: Guo
+    given-names: Jiaxi
+  - family-names: Zhao
+    given-names: Yihong
+repository-code: "https://github.com/Totheinfinity66y/wong2024-antibiotic-repro"
+url: "https://github.com/Totheinfinity66y/wong2024-antibiotic-repro"
+license: MIT
+date-released: "2026-12-14"
+references:
+  - type: article
+    title: "Discovery of a structural class of antibiotics with explainable deep learning"
+    authors:
+      - family-names: Wong
+        given-names: Felix
+      - family-names: Zheng
+        given-names: Erica J.
+      - family-names: Valeri
+        given-names: Jacqueline A.
+    journal: Nature
+    volume: 626
+    start: 177
+    end: 185
+    year: 2024
+    doi: "10.1038/s41586-023-06887-8"

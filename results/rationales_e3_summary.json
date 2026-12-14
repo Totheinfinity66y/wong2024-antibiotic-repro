@@ -1,0 +1,38 @@
+{
+  "name": "e3",
+  "n_input": 8,
+  "n_with_rationale": 7,
+  "n_parseable_rationales": 7,
+  "median_score": 0.7435,
+  "median_rationale_score": 0.178,
+  "unique_scaffolds_in_rationales": 4,
+  "top_scaffolds": [
+    [
+      "O=C1CC2SCC=CN12",
+      3
+    ],
+    [
+      "c1cn[nH]c1",
+      2
+    ],
+    [
+      "C1=CNCSC1",
+      1
+    ],
+    [
+      "c1ccccc1",
+      1
+    ]
+  ],
+  "n_failed": 0,
+  "failures": [],
+  "checkpoint_dir": "runs/_ckpt_model1",
+  "settings": {
+    "rollout": 50,
+    "c_puct": 10.0,
+    "max_atoms": 20,
+    "min_atoms": 8,
+    "prop_delta": 0.1,
+    "timeout_s": 300
+  }
+}
