@@ -103,10 +103,10 @@ python -m unified.evaluate --out runs/verified
 
 ## 5　复核原版预测
 
-原版 `data/splits/*.csv` 与 `runs/` 完整预测未随公开仓库分发。若保留初版运行目录，可在原环境中从仓库根目录执行以下命令。原数据用 pandas 2.1.4 和 RDKit 2023.09.6 复核。为复原边界并列的实际顺序，程序先核对旧 AP、命中、骨架数及名单交集，任何不符都会停止。
+原版 `data/splits/*.csv`、六份 `runs/chemprop_*/args.json` 与 `runs/` 完整预测未随公开仓库分发。若保留初版运行目录，可在原环境中从仓库根目录执行以下命令。原数据用 pandas 2.1.4 和 RDKit 2023.09.6 复核。为复原边界并列的实际顺序，程序先核对旧 AP、命中、骨架数及名单交集，任何不符都会停止。
 
 ```bash
 python -m unified.legacy --root /path/to/old/project --out runs/rechecked-legacy
 ```
 
-公开仓库中的三份历史复核表可直接阅览。只有六行汇总均值时无法恢复命中分子身份。重训的预测应另存，便于与历史记录核对。
+公开仓库中的四份历史复核表可直接阅览。[训练配置表](../results/legacy_training.csv)只保留九个参数字段及划分标记，不含本机路径。只有六行汇总均值时无法恢复命中分子身份。重训的预测应另存，便于与历史记录核对。

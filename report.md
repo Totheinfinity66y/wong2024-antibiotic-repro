@@ -138,7 +138,7 @@ E2 是本组新增的回顾性泛化评价。模型拟合前先按 Bemis–Murck
 | `train/val/test.actives` | active 数 |
 | `train/val/test.active_fraction` | 阳性率（随机基线） |
 | `scaffold_overlap_train_test` | 训练与测试划分键的重叠数（原版骨架划分为 0） |
-| `unique_scaffolds` | 全数据的划分键数（无环分子用 SMILES 作键，因此不同于 `5.5 的原始 Murcko 分组数） |
+| `unique_scaffolds` | 全数据的划分键数（无环分子用 SMILES 作键，因此不同于 §5.5 的原始 Murcko 分组数） |
 | `moved_scaffold_groups` | 为保护 active 而移动的骨架组 |
 
 ---
@@ -173,7 +173,7 @@ $$
 \hat{y} = \sigma\left(\mathrm{FFN}([h_{\text{mol}}, f_{\text{rdkit2d}}])\right) \in (0,1)
 $$
 
-**集成**：20 个 checkpoint 的 $\hat{y}$ 取算术平均。本报告本地重训练时集成规模为 1，并在结果中注明，不假装等同于论文的 20。
+**集成**　E0 和 E1 取 20 个官方 checkpoint 的预测均值。原版 E2 主表的每项结果来自单一模型。第 5.6 节另外对固定测试集上的三次预测取逐行均值，评价三成员集成。
 
 损失函数为二元交叉熵；论文超参数（`hyperparameters.json`）：`depth=5, dropout=0.35, ffn_num_layers=3, hidden_size=1600`。
 
@@ -184,13 +184,13 @@ $$
 - 输出：`predict_proba[:,1]`，即 active 概率。
 - 敏感性分析：Morgan + `rdkit_2d_normalized` 描述符拼接后再训练同规格 RF。
 
-这一基线的意义是：**如果 D-MPNN 的优势只是“用了更多特征 / 更大模型”，那么在相同折上，固定指纹 + 强树模型应当给出接近的排序**。差别才归因于表示学习。
+普通森林用于估计固定指纹基线，增强森林用于观察加入分子描述符后的表现。与图网络相比，模型结构、优化方法和输入均有变化，因此模型间的差值不能单独归给表示学习。
 
 ### 3.3 MCTS rationale（Jin et al. 2020；Chemprop `interpret`）
 
 给定训练好的模型和一个分子，MCTS 在“原子子集”空间中搜索一个子结构，使该子结构单独输入模型时的预测尽量接近原分子的预测：
 
-- 搜索参数：`rollout=200, c_puct=10.0, max_atoms=20, min_atoms=8, prop_delta=0.1`（rollout 取 200 的理由见 `4.2）。
+- 搜索参数：`rollout=200, c_puct=10.0, max_atoms=20, min_atoms=8, prop_delta=0.1`（rollout 取 200 的理由见 §4.2）。
 - 输出：一个带原子映射标记的 SMILES 及该子结构的预测分数。
 - 解释边界：rationale 是“相对于该模型、该搜索参数”的解释，**不证明**该子结构是真实药效团或作用机制。
 
@@ -201,9 +201,10 @@ $$
 | 平均精度（AP） | `average_precision_score` | 按召回率增量加权的精度，测试阳性比例与 AP 同报 |
 | ROC-AUC | `roc_auc_score` | 辅助 |
 | EF@k% | 取分数最高的 k% 分子，命中率 / 全测试集阳性率 | 固定实验预算下的富集倍数 |
-| top-50 hit rate | 前 50 个分子中 active 比例 | 小批量湿实验的直接收益 |
+| Top-50 命中率 | 前 50 名中标签为阳性的比例 | 固定预算下的回顾性命中表现 |
 | Jaccard(top-k GNN, top-k RF) | 两个集合的交集 / 并集 | 模型选择是否改变“下一轮做什么” |
-| scaffold 数（top-50） | top-50 中不同 Murcko 骨架数 | 结构多样性 |
+| 全名单骨架键数 | 前 50 名中不同的 Murcko 键数，含空键 | 所有候选的结构覆盖 |
+| 活性骨架数 | 仅数前 50 名中阳性的不同非空骨架，无环阳性另列 | 阳性命中的结构覆盖 |
 | 已知抗生素 SMARTS 比例 | β-内酰胺 / 喹诺酮模板匹配比例 | 是否只是重现已知类别 |
 
 按预测阈值从高到低，令精度为 $P_i$、召回率为 $R_i$，取 $R_0=0$。本文使用 [scikit-learn 的 AP](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html)，计算式为
@@ -250,7 +251,7 @@ chemprop_interpret --data_path working_example/hit.csv \
   --rollout 200 --c_puct 10.0 --max_atoms 20 --min_atoms 8 --prop_delta 0.1
 ```
 
-注意两点。第一，`InterpretArgs.prop_delta` 的 Chemprop 默认值是 0.5，必须在命令行显式传 `--prop_delta 0.1`：`interpret()` 只在 `score > prop_delta` 时启动 MCTS，而 0.409 的分子低于 0.5，否则根本不会搜索。第二，搜索次数经实测确定：`--rollout 10`（计划文档记录的设置）在本机 **13 秒内返回空 rationale**，说明 10 次 rollout 不足以把分子削减到 ≤20 个重原子且子结构分数 ≥0.1 的区域；改为 `--rollout 200` 后 40 秒即返回计划预期的子结构 `O=C(N[CH3:1])c1nnn(-c2ccc(F)c(Cl)c2)[cH:1]1`，集成分数 0.138。E0 使用 rollout=200；E3 的单模型解释使用 rollout=50，详见 `5.4。
+注意两点。第一，`InterpretArgs.prop_delta` 的 Chemprop 默认值是 0.5，必须在命令行显式传 `--prop_delta 0.1`：`interpret()` 只在 `score > prop_delta` 时启动 MCTS，而 0.409 的分子低于 0.5，否则根本不会搜索。第二，搜索次数经实测确定：`--rollout 10`（计划文档记录的设置）在本机 **13 秒内返回空 rationale**，说明 10 次 rollout 不足以把分子削减到 ≤20 个重原子且子结构分数 ≥0.1 的区域；改为 `--rollout 200` 后 40 秒即返回计划预期的子结构 `O=C(N[CH3:1])c1nnn(-c2ccc(F)c(Cl)c2)[cH:1]1`，集成分数 0.138。E0 使用 rollout=200；E3 的单模型解释使用 rollout=50，详见 §5.4。
 
 计划的 E0.5（Nature Protocols 工作示例冒烟测试）**未执行**：E0 三关已经同时验证了特征生成、checkpoint 写出/加载与推理链路，再用 2,335 个化合物跑一遍属于重复验证，时间上让位给 E2 的 6 次重训练。这一点按计划允许的方式在报告中标明，不声称执行过。
 
@@ -273,6 +274,8 @@ chemprop_train --data_path data/splits/train_<tag>.csv \
   --metric prc-auc --epochs 30 --batch_size 50 --ensemble_size 1 \
   --num_workers 0 --seed <seed>
 ```
+
+**两类训练种子的核查**　重新读取原始六个运行目录的 `args.json`，见[训练配置表](results/legacy_training.csv)。[Chemprop v1 的参数定义](https://github.com/chemprop/chemprop/blob/9c8ff4074bd89b93f43a21adc49b458b0cab9e7f/chemprop/args.py#L260-L266)区分 `seed` 和 `pytorch_seed`。[训练实现](https://github.com/chemprop/chemprop/blob/9c8ff4074bd89b93f43a21adc49b458b0cab9e7f/chemprop/train/run_training.py#L45)用后者设定 PyTorch 初始随机状态，前者用于[训练数据打乱](https://github.com/chemprop/chemprop/blob/9c8ff4074bd89b93f43a21adc49b458b0cab9e7f/chemprop/train/run_training.py#L180-L187)。六次运行的 `pytorch_seed` 均为 0。固定骨架组的 42、43、44 改变了批次顺序，未改变初始化种子。其标准差描述固定划分和固定初始化种子下的重训波动，不能估计不同初始化带来的波动。两种森林则分别更改了 `random_state`。
 
 - 使用 `--separate_val_path` / `--separate_test_path` 强制执行与 RF **完全相同的**折。
 - D-MPNN 未使用 `--class_balance`。AP 用于评价排序，不改变训练损失的类别权重。普通森林使用 `class_weight="balanced"`。
@@ -303,7 +306,7 @@ chemprop_train --data_path data/splits/train_<tag>.csv \
 2. 示例片段的结构字符串、原子映射和得分与官方示例一致。
 3. 从 3,646 条命中出发，结构警示、指纹相似度和经典类别过滤后依次剩余 2,209、1,346、1,261 条。186 行的解释表由原作者提供，本组核实了行数。
 
-**一个必须写明的实现细节**：计划文档记录的搜索设置是 `rollout=10`，但本机在该设置下 13 秒内返回**空 rationale**；改为 `rollout=200` 后 40 秒得到上表的结果。检查代码后确认原因不在模型或特征：`interpret()` 只有在子结构的集成预测 `P ≥ prop_delta` 且原子数 ≤ `max_atoms` 时才接受 rationale，10 次 rollout 的树还没有收缩到"≤20 个重原子且分数仍 ≥0.1"的区域。E0 因此用 `rollout=200` 对齐官方结果；E3 的取舍见 `5.4（在成本与覆盖率之间做了明确的降级，并逐分子计时）。
+**一个必须写明的实现细节**：计划文档记录的搜索设置是 `rollout=10`，但本机在该设置下 13 秒内返回**空 rationale**；改为 `rollout=200` 后 40 秒得到上表的结果。检查代码后确认原因不在模型或特征：`interpret()` 只有在子结构的集成预测 `P ≥ prop_delta` 且原子数 ≤ `max_atoms` 时才接受 rationale，10 次 rollout 的树还没有收缩到"≤20 个重原子且分数仍 ≥0.1"的区域。E0 因此用 `rollout=200` 对齐官方结果；E3 的取舍见 §5.4（在成本与覆盖率之间做了明确的降级，并逐分子计时）。
 
 ### 5.2 E1：官方 20 模型集成对 283 个待测化合物的预测
 
@@ -324,7 +327,7 @@ chemprop_train --data_path data/splits/train_<tag>.csv \
 | 9 | 0.571 | `COc1c(N2CCN(C(C)=O)C(C)C2)c(F)cc2c(=O)c(C(=O)O)cn(C3CC3)c12` | 三环喹诺酮类似物 | 否 |
 | 10 | 0.531 | `O=C(O)c1csc(CNC(=O)C2CC(=O)N(c3ccc(F)cc3F)C2)n1` | 单环 β-内酰胺类似物 | 否 |
 
-（第 11 名是 `O=c1ssc(Cl)c1Cl`，分数 0.521，骨架只是一个二硫杂环——见 `5.5 的讨论。）
+（第 11 名是 `O=c1ssc(Cl)c1Cl`，分数 0.521，骨架只是一个二硫杂环——见 §5.4 的讨论。）
 
 两个可以直接从表里读出的现象：
 
@@ -401,7 +404,7 @@ chemprop_train --data_path data/splits/train_<tag>.csv \
 2. **rationale 分数远低于分子分数**（如 0.306 vs 0.832）。这符合 MCTS 的定义——它找的是"去掉外围取代基后仍保持 ≥`prop_delta` 的最小子结构"，不是"能单独解释全部预测分数的片段"；因此 rationale 分数与分子分数之间没有可加关系，不应把 0.306 读成"β-内酰胺贡献了 37% 的分数"。
 3. **第 11 名（`O=c1ssc(Cl)c1Cl`，二硫杂环）返回空 rationale**：其单模型分数 0.700，但 MCTS 在 `min_atoms=8`/`prop_delta=0.1` 下没有找到合格片段。这既可能是"分数由整个小分子共同贡献、没有可分离的子结构"，也可能只是搜索预算（`rollout=50`）不足；本报告不把它当作结论，只作为该分子结构过于简单的一个注记。
 
-**与集成分数的偏差**：单 checkpoint 对同一分子的打分与 20 模型集成可以差 0.1 以上（第 2 名 0.832 vs 0.724，第 11 名 0.700 vs 0.521）。因此 E3 的 rationale **不能直接与 E1 的排序对应**：它说明的是"在 model_1 这个具体模型里，哪些子结构支撑了预测"，这正是 `6 列出的解释性边界。
+**与集成分数的偏差**：单 checkpoint 对同一分子的打分与 20 模型集成可以差 0.1 以上（第 2 名 0.832 vs 0.724，第 11 名 0.700 vs 0.521）。因此 E3 的 rationale **不能直接与 E1 的排序对应**：它说明的是"在 model_1 这个具体模型里，哪些子结构支撑了预测"，这正是 §6 列出的解释性边界。
 
 ### 5.5 原版骨架划分改变了哪些样本
 
@@ -451,7 +454,7 @@ chemprop_train --data_path data/splits/train_<tag>.csv \
 1. **无湿实验**：本报告没有做任何 MIC 或细胞实验，所有“活性”都来自公开标签或模型预测。
 2. **283 个待测化合物没有本地标签**：E1 只能报告预测分布，不能重算论文的 283 个总体命中率与 9/4 的 MIC 结果。
 3. **集成规模**。原文基准为 10 模型集成，最终大库筛选为 20 模型集成。E2 主表每次训练一个模型，另在固定划分上复算三模型集成。
-4. **单一数据集、单一靶点**：只针对抗 *S. aureus* 的 39,312 个化合物，不能外推到其他菌株或毒性终点。
+4. **抗菌任务范围**。活性标签来自针对 *S. aureus* 的表型筛选。不能据此确定分子靶点，也不能外推至其他菌株或毒性终点。
 5. **12M 库未本地推理**：直接使用官方发布的逐块预测；这只验证了“下游筛选”，没有验证“12M 推理”本身。
 6. **训练阳性数不同**。原版固定骨架划分的训练集有 196 个阳性，低于随机组的 404 个。三次运行使用同一份分组，均未触发阳性保护。
 7. **rationale 依赖模型与搜索参数**：MCTS 结果不是机制证据；改变 `rollout` / `prop_delta` 会改变输出。E3 为控制成本用单 checkpoint、`rollout=50`，并排除了 3 个 MCTS 无法终止的稠环喹诺酮（第 1、3、9 名），因此 E3 的覆盖面是 top-20 中可搜索的 8 个，不能代表全部 top-k。
@@ -459,8 +462,8 @@ chemprop_train --data_path data/splits/train_<tag>.csv \
 
 **与原论文的比较**　Wong 等报告的 AUPRC 为 0.364。本组原版随机划分的单模型平均 AP 为 0.335。影响可比性的因素包括以下四项。
 
-1. **训练与集成**。训练预算及集成规模不同。三模型在固定骨架测试集上的表现不足以解释原论文十模型的数值。
-2. **测试集构成不同**：本组未取得原论文评价所用的逐行清单。原版随机组是清洗后 39,124 行的 10%（51 个 active，阳性率 1.30%），骨架划分折是 155 个 active（3.96%）。AP 对阳性率与 active 的骨架分布都敏感，数值不能直接横比。
+1. **训练与集成**。训练预算及集成规模不同。原版三成员由同一初始化种子下的三次训练得到，成员多样性受限。该结果不足以解释原论文十模型的数值。
+2. **测试集构成**。原论文描述了 80% 与 20% 的留出评估，本组未取得该评估的逐行清单。原版随机组是清洗后 39,124 行的 10%（51 个 active，阳性率 1.30%），骨架划分折是 155 个 active（3.96%）。AP 对阳性率与 active 的骨架分布都敏感，数值不能直接横比。
 3. **训练轮数**：原版 E2 训练 30 epoch（Chemprop 默认），论文的超参数文件只给了架构（depth/hidden/ffn/dropout），未给 epoch 数；若论文训练更久，单模型性能还会变化。
 4. **数据清洗**。按规范结构去掉 188 条重复记录，其中涉及 2 个标签冲突的结构，优先保留阳性。
 

@@ -1,0 +1,7 @@
+split,seed,pytorch_seed,ensemble_size,metric,epochs,aggregation,batch_size,class_balance,num_folds
+random,42,0,1,prc-auc,30,mean,50,False,1
+random,43,0,1,prc-auc,30,mean,50,False,1
+random,44,0,1,prc-auc,30,mean,50,False,1
+scaffold,42,0,1,prc-auc,30,mean,50,False,1
+scaffold,43,0,1,prc-auc,30,mean,50,False,1
+scaffold,44,0,1,prc-auc,30,mean,50,False,1

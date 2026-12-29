@@ -53,8 +53,26 @@ def audit(base=Path(".")):
     sets = {}
     ens = {}
     fingerprints = {}
+    configs = []
     for typ, seed in product(["random", "scaffold"], [42, 43, 44]):
         tag = f"{typ}_{seed}"
+        # Only public scalar settings. Do not expose machine-specific paths.
+        args_file = base / "runs" / f"chemprop_{tag}" / "args.json"
+        args = json.loads(args_file.read_text(encoding="utf-8"))
+        fields = [
+            "seed",
+            "pytorch_seed",
+            "ensemble_size",
+            "metric",
+            "epochs",
+            "aggregation",
+            "batch_size",
+            "class_balance",
+            "num_folds",
+        ]
+        if args["seed"] != seed or args["pytorch_seed"] != 0:
+            raise ValueError(f"Unexpected legacy seed configuration for {tag}")
+        configs.append({"split": typ, **{k: args[k] for k in fields}})
         parts = {}
         for part in ("train", "val", "test"):
             path = base / f"data/splits/{part}_{tag}.csv"
@@ -130,6 +148,7 @@ def audit(base=Path(".")):
     return {
         "rows": allrows,
         "pairs": pairs,
+        "training": configs,
         "hashes": fingerprints,
         "rdkit": rdBase.rdkitVersion,
         "pandas": pd.__version__,
@@ -143,7 +162,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = audit(args.root)
     args.out.mkdir(parents=True, exist_ok=True)
-    for key in ("rows", "pairs"):
+    for key in ("rows", "pairs", "training"):
         pd.DataFrame(result.pop(key)).to_csv(
             args.out / f"legacy_{key}.csv", index=False, lineterminator="\n"
         )
