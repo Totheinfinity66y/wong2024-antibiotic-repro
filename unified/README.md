@@ -96,6 +96,7 @@ python -m unified.evaluate --out runs/verified
 | [per_run.csv](../results/unified/per_run.csv) | 一行是一项训练或同数据、同模型的三成员预测均值 `mean3`。空格表示不适用 |
 | [by_split.csv](../results/unified/by_split.csv) | 每个划分内三个单模型分数的均值与样本 SD，集成分数，集成减单模型均值 |
 | [summary.csv](../results/unified/summary.csv) | 先在每份数据内平均，再对三份数据等权汇总。`between_split_sd` 为三份均值的样本 SD，`within_train_sd_rms` 为三份训练方差平均值的平方根 |
+| [共同测试](../results/unified/common_test.csv) · [来源组合](../results/unified/common_blocks.csv) | 同一分子在随机和骨架留出中各取一次真实留出预测。前表列出六种取用次序，后表固定 7、21、84 并按来源组合分别计分 |
 | [overlap.csv](../results/unified/overlap.csv) · [划分内均值](../results/unified/overlap_by_split.csv) · [汇总](../results/unified/overlap_summary.csv) | 同一测试集内比较单模型 Top-50。两名单均为空时 Jaccard 未定义。每份划分内先汇总三对同模型或九对跨模型，再跨划分平均 |
 
 `active_scaffolds` 仅统计带阳性标签的 Top-50 成员中不同的非空 Murcko 骨架。`active_acyclic` 单列无环阳性数，`active_keys_incl_empty` 将空键最多算一次。`expected_scaffolds_at_hits` 是同一测试集、同一命中数下从全部阳性等概率无放回抽取的期望覆盖。`excess_scaffolds` 为观察值减该期望。`ap_at_fixed_prevalence` 重加权到 505/39,124。并列按规范 SMILES 升序处理，不借用与阳性标签相关的源表行序。

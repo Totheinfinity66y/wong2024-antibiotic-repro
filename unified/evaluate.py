@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from collections import defaultdict
 from itertools import combinations
 from math import comb
 from pathlib import Path
@@ -11,6 +12,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from .design import FILES, FITS, ROOT, SPLITS, digest, fingerprint, load
+from .shared import compare_common
 
 TARGET = 505 / 39124
 
@@ -152,8 +154,10 @@ def evaluate(design, folder, out, partial=False, only=None):
     pairs = []
     progress = []
     provenance = []
+    common, cells = [], []
     for task, taskjobs in jobs.groupby("task"):
         df = load(design, task)
+        collected = defaultdict(dict)
         score = classification if task == "wong" else regression
         for fold, batch in taskjobs.groupby("fold"):
             test = df.loc[df[fold] == "test"]
@@ -175,6 +179,9 @@ def evaluate(design, folder, out, partial=False, only=None):
                     )
                     if p is not None:
                         runs[job.fit_seed] = p
+                        collected[name, ident["arm"]][labels[0], int(labels[1]), job.fit_seed] = (
+                            pd.Series(p, index=test.index)
+                        )
                         meta = json.loads(
                             (
                                 folder / task / fold / name / str(job.fit_seed) / "fit.json"
@@ -236,6 +243,9 @@ def evaluate(design, folder, out, partial=False, only=None):
                         jaccard_scaffolds=jaccard(x[2], z[2]),
                     )
                 )
+        rows_common, cells_common = compare_common(task, df, collected)
+        common.extend(rows_common)
+        cells.extend(cells_common)
     out.mkdir(parents=True, exist_ok=True)
 
     def write(name, tab):
@@ -253,6 +263,9 @@ def evaluate(design, folder, out, partial=False, only=None):
     if frame.empty:
         raise ValueError("No complete three-seed group")
     write("per_run", frame)
+    if common:
+        write("common_test", pd.DataFrame(common))
+        write("common_blocks", pd.DataFrame(cells))
     fold_rows = []
     summary = []
     keys = ["task", "split", "arm", "model"]
