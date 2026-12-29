@@ -9,6 +9,8 @@ logs/
 
 # Large intermediate data (regenerate with the scripts)
 data/features/
+data/solubility500.csv
+.ruff_cache/
 data/splits/*.csv
 results/interpret_input_*.csv
 results/*.log
@@ -18,3 +20,5 @@ results/*.log
 Thumbs.db
 .vscode/
 .idea/
+
+.venv/

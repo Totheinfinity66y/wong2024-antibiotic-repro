@@ -1,5 +1,7 @@
 # Code · Wong et al. 2024 reproduction
 
+The original E2 records three stratified random partitions and three fits on **one** deterministic scaffold partition. The test metric is average precision (AP). Historical `pr_auc` columns are retained. See [the paired study](../unified/README.md) for the new randomized, group-preserving protocol.
+
 Reproduces the D-MPNN antibiotic-discovery study the group's review cites
 (Wong et al., *Nature* 2024) and runs the review's own follow-up question:
 **how much does a random vs Bemis-Murcko split change D-MPNN performance and the
@@ -39,13 +41,13 @@ Downloaded to `D:/Library/Bachelor3/_cache/wong2024` (outside Git):
 | `02_make_splits.py` | random (stratified) and Murcko-scaffold 80/10/10 folds |
 | `03_train_chemprop.py` | Chemprop CLI wrapper, one directory per fold |
 | `04_baseline_rf.py` | Morgan(2, 2048) + RF(500, balanced); + RDKit 2D variant |
-| `05_evaluate.py` | PR-AUC (+bootstrap CI), ROC-AUC, EF@5/10, top-k overlap |
+| `05_evaluate.py` | AP (+bootstrap CI), ROC-AUC, EF@5/10, top-k overlap |
 | `06_filter_hits.py` | port of the paper's filtering notebook |
 | `07_rationales.py` | MCTS rationales via `chemprop_interpret` |
 | `08_make_figures.py` | report figures (300 dpi) |
 | `09_split_analysis.py` | where the actives sit across scaffold groups (why prevalence shifts) |
 | `10_select_rationale_candidates.py` | D-MPNN-only vs shared top-50 picks for E3 |
-| `11_g8_check.py` | same-seed rerun of random_42: PR-AUC delta, Spearman, top-50 Jaccard |
+| `11_g8_check.py` | same-seed rerun of random_42: AP delta, Spearman, top-50 Jaccard |
 
 See [数据与结果说明](../数据与结果说明.md) for the seven result questions, file inventory, and the sources of the reported numbers.
 

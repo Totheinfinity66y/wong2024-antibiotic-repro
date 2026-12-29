@@ -3,8 +3,8 @@
 Compares the original `runs/chemprop_random_42/test_preds.csv` with the repeat
 in `runs/repro_random_42/test_preds.csv`:
 
-    PR-AUC delta      the gate promised in the plan (+/- 0.01)
-    Spearman rho      whether the ranking is stable even if PR-AUC moves
+    AP delta      the gate promised in the plan (+/- 0.01)
+    Spearman rho      whether the ranking is stable even if AP moves
     top-50 Jaccard    whether the short-list is stable
 
 Usage:

@@ -1,0 +1,111 @@
+# 统一协议的重跑与核验
+
+原版 E0–E3 仍使用 [Chemprop v1 环境](../code/README.md)。下列工作流从清洗后的结构和标签开始，复现[补充研究](../supplement.md)。命令默认从仓库根目录执行，示例使用 Bash。
+
+## 1　准备原始输入
+
+建议用 Python 3.12 新建独立环境。CPU 机器执行下列命令。若本地训练需要 CUDA，改用与本机兼容的 PyTorch 2.6 发行包。Kaggle 读取预先编码的图，在平台镜像中调用 PyTorch。
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-unified.txt
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+python -m unified.design
+python -m unified.pack
+python -m unittest discover -s tests -v
+```
+
+- 抗菌活性使用仓库中的 [clean_train.csv](../data/clean_train.csv)，39,124 行。283 行未标注名单不参与训练或评价。
+- 溶解度使用 Chemprop [v2.3.1 测试数据](https://github.com/chemprop/chemprop/blob/v2.3.1/tests/data/regression.csv)的 500 行样例。首次运行会下载并校验。离线时可预置为 `data/solubility500.csv`。数据版本与图编码库版本分别固定。
+- 两个源文件统一换行后核对 SHA-256。[manifest.json](../results/unified/manifest.json) 记录源文件摘要和本次压缩文件摘要。跨平台比较成员时以 [splits.csv](../results/unified/splits.csv) 的行号摘要为准。行号从 0 起算，按升序排列后转为小端有符号 64 位整数再计算 SHA-256。
+- `runs/design/` 保存两个带分组、标签和分配列的 `.csv.gz`、图数组和任务清单。每个划分只生成一次。`full` 为完整训练集，`matched` 中的 `drop` 表示从对应训练集移出的记录。验证和测试样本保留原位。`split_overlap.csv` 检查不同骨架测试集之间的重叠。`shared_keys` 在 `splits.csv` 内指同次训练与测试之间的重叠。
+- 单元测试在图编码后运行。测试涵盖重复结构、空键、数据交叉、标签置换、测试行号、AP 重加权、Top-50 并列、等命中数参照、缺失任务和 Chemprop 前向值与梯度对照。新协议的网络执行器为 [network.py](network.py)，对照对象是 Chemprop 2.2.1 同权重的有向键层、归一化聚合和预测头。此项检查不保证不同设备和库版本上的完整训练逐位相等。
+
+## 2　完成 CPU 部分
+
+```bash
+python -m unified.run --task esol --model rf --workers 2
+python -m unified.run --task esol --model gnn
+python -m unified.run --task wong --model rf --workers 2
+python -m unified.evaluate --partial --out runs/cpu-summary
+```
+
+这三条训练命令共运行 72 次拟合。每个目录为 `runs/unified/<task>/<fold>/<model>/<fit_seed>/`。`fit.json` 保存训练配置、数据摘要、运行版本及验证记录，`test.csv` 保存行号、标签、分数。重跑前核对配置和预测校验值，冲突会停止。更改设置时用 `--out` 另建目录。可用 `--fold scaffold_7 --seed 101` 筛选拟合，或用 `--shard 0 --shards 2` 和 `--shard 1 --shards 2` 分别启动两个进程。短跑不得放入正式目录。
+
+## 3　完成抗菌 D-MPNN
+
+有本地 GPU 时，完整 36 项可用 `python -m unified.run --task wong --model gnn --device cuda:0`。也可使用下面的 Kaggle 私有任务。两个入口共用网络与训练代码，选用其中一种。
+
+### 生成上传目录
+
+```bash
+python -m unified.bundle
+python -m unified.compact
+export OWNER='your-kaggle-username'
+export RUN='eval01'
+python -m unified.kaggle --account "$OWNER" --suffix "$RUN" --notebook
+```
+
+请用具有 GPU 权限的本人账号，并使用尚未占用的项目后缀。`runs/gpu/dataset/` 仅包含私有数据集元数据和 `wong.xz`。压缩包含冻结的原子、键、连接关系、标签、行号和任务清单。图特征仍包含分子结构信息。`runs/gpu/kernel/` 为自动生成的运行器和私有配置。Notebook 关闭网络，校验整个输入包摘要。不要将认证文件或项目根目录上传到 Kaggle。
+
+去掉 `--notebook` 可生成脚本。脚本模式下，以下命令在 CPU 上验证一轮完整数据加载、拟合、验证、预测和导出，结果存放在独立目录。运行后重新生成需要提交的 Notebook 即可。
+
+```bash
+python -m unified.kaggle --account "$OWNER" --suffix "$RUN"
+python runs/gpu/kernel/train.py --smoke runs/gpu/dataset/wong.xz runs/gpu/check/fits
+python -m unified.kaggle --account "$OWNER" --suffix "$RUN" --notebook
+```
+
+### 提交私有任务
+
+账号需在运行 Kaggle CLI 的电脑上完成认证。以下命令使用其已有凭据。先创建私有数据集，等待状态为 ready 后再提交计算。
+
+```bash
+kaggle datasets create -p runs/gpu/dataset --dir-mode skip
+kaggle datasets status "$OWNER/wong-fixed-graphs-$RUN"
+```
+
+```bash
+KERNEL="$OWNER/wong-split-study-$RUN"
+kaggle kernels push -p runs/gpu/kernel --accelerator NvidiaTeslaT4
+kaggle kernels status "$KERNEL"
+kaggle kernels logs "$KERNEL"
+```
+
+以日志中实际设备为准。无 GPU 时程序在拟合前终止。一张卡时串行运行，两张卡时各分配 18 项。状态为 QUEUED 时不重复提交。成功后下载输出，同一输入下逐项校验后合并。
+
+```bash
+kaggle kernels output "$KERNEL" -p runs/gpu/export
+python -m unified.import_gpu runs/gpu/export/gnn-results.zip
+```
+
+## 4　汇总
+
+```bash
+python -m unified.evaluate --out runs/verified
+```
+
+默认须有 108 个合格拟合。`--partial` 允许中途检查，`--only esol` 可单独核验回归。正式发布前在新目录汇总，检查状态并将表格复制到 `results/unified/`。`python -m unified.plot` 只读已发布的汇总表，重画图 6。
+
+| 文件 | 统计单位和解释 |
+|---|---|
+| [jobs.csv](../results/unified/jobs.csv) · [status.csv](../results/unified/status.csv) | 计划和完成标记。0 表示尚未合并合格结果 |
+| [provenance.csv](../results/unified/provenance.csv) | 每次拟合的环境、行号与预测校验值 |
+| [per_run.csv](../results/unified/per_run.csv) | 一行是一项训练或同数据、同模型的三成员预测均值 `mean3`。空格表示不适用 |
+| [by_split.csv](../results/unified/by_split.csv) | 每个划分内三个单模型分数的均值与样本 SD，集成分数，集成减单模型均值 |
+| [summary.csv](../results/unified/summary.csv) | 先在每份数据内平均，再对三份数据等权汇总。`between_split_sd` 为三份均值的样本 SD，`within_train_sd_rms` 为三份训练方差平均值的平方根 |
+| [overlap.csv](../results/unified/overlap.csv) · [划分内均值](../results/unified/overlap_by_split.csv) · [汇总](../results/unified/overlap_summary.csv) | 同一测试集内比较单模型 Top-50。两名单均为空时 Jaccard 未定义。每份划分内先汇总三对同模型或九对跨模型，再跨划分平均 |
+
+`active_scaffolds` 仅统计带阳性标签的 Top-50 成员中不同的非空 Murcko 骨架。`active_acyclic` 单列无环阳性数，`active_keys_incl_empty` 将空键最多算一次。`expected_scaffolds_at_hits` 是同一测试集、同一命中数下从全部阳性等概率无放回抽取的期望覆盖。`excess_scaffolds` 为观察值减该期望。`ap_at_fixed_prevalence` 重加权到 505/39,124。并列按规范 SMILES 升序处理，不借用与阳性标签相关的源表行序。
+
+## 5　复核原版预测
+
+原版 `data/splits/*.csv` 与 `runs/` 完整预测未随公开仓库分发。若保留初版运行目录，可在原环境中从仓库根目录执行以下命令。原数据用 pandas 2.1.4 和 RDKit 2023.09.6 复核。为复原边界并列的实际顺序，程序先核对旧 AP、命中、骨架数及名单交集，任何不符都会停止。
+
+```bash
+python -m unified.legacy --root /path/to/old/project --out runs/rechecked-legacy
+```
+
+公开仓库中的三份历史复核表可直接阅览。只有六行汇总均值时无法恢复命中分子身份。重训的预测应另存，便于与历史记录核对。

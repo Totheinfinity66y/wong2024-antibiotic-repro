@@ -1,0 +1,36 @@
+{
+  "hashes": {
+    "random_42": {
+      "train": "0ce273b1bccb1a6f1bcb51a9f001d4a9a43c41014bdf685b1042b179fce0306b",
+      "val": "785ad17e24f6e95a1cd62f063f30dea8a421a62e3e36c51de5c984fc6199fdd3",
+      "test": "cff22b9b70cc9c3161283892cf3ececa717d860758c1314d64ee705710a1ab5b"
+    },
+    "random_43": {
+      "train": "f1a596ade033979fae8c786f91b86ae8d94d6fb1ceddbd6de0105c08146be433",
+      "val": "ffca001b6680ddc3c65126b7bcb06cc29c0629718f99b98fd4a09a02574c2848",
+      "test": "974710d8a6b4f195643875291d2a477aeb50a5a1bccf0cf49f7acb7c37bd7f71"
+    },
+    "random_44": {
+      "train": "0d2f3b23d4ec5e23f1105655e83b3494bb3821c1a6a553499dbf4285f57cf535",
+      "val": "a2bc29729cee55877ff2cab0fdcaf5708effedeeaaa0b5254697d362030df324",
+      "test": "3ffa7fafeb13eb36c88ddc6619ef25487f41f3321f7c3231e703010db884eb23"
+    },
+    "scaffold_42": {
+      "train": "18e0971d00291f70700a60c885a0262c2e29f12a2811cf4a55cf6c97a4feb6dd",
+      "val": "28397b245ed0282bd32407bcaa19f1c27121ee9216ea5351073ae2a9faffcbf0",
+      "test": "e92a36757544c24b7d3bdf23d690e1cd2691c902e8bf70be07bd9a5e71501053"
+    },
+    "scaffold_43": {
+      "train": "18e0971d00291f70700a60c885a0262c2e29f12a2811cf4a55cf6c97a4feb6dd",
+      "val": "28397b245ed0282bd32407bcaa19f1c27121ee9216ea5351073ae2a9faffcbf0",
+      "test": "e92a36757544c24b7d3bdf23d690e1cd2691c902e8bf70be07bd9a5e71501053"
+    },
+    "scaffold_44": {
+      "train": "18e0971d00291f70700a60c885a0262c2e29f12a2811cf4a55cf6c97a4feb6dd",
+      "val": "28397b245ed0282bd32407bcaa19f1c27121ee9216ea5351073ae2a9faffcbf0",
+      "test": "e92a36757544c24b7d3bdf23d690e1cd2691c902e8bf70be07bd9a5e71501053"
+    }
+  },
+  "rdkit": "2023.09.6",
+  "pandas": "2.1.4"
+}

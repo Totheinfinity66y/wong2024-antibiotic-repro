@@ -1,0 +1,27 @@
+{
+  "rdkit": "2023.09.6",
+  "files": {
+    "wong": "f035ba36551c53f18bd5db70dca8da99f3a0fc04a9ddff40c67d3ef82d3c6086",
+    "esol": "c8895547312133ffb8ed358a36ba21ba50de394cf9a0182226aec22f910955b9"
+  },
+  "source": {
+    "wong": [
+      "clean_train.csv",
+      "c32d50281b29b574641114ef2e10ed3f1ec50329180c5f3d3f2e527c6c902e42"
+    ],
+    "esol": [
+      "solubility500.csv",
+      "4218c6125407370c7bfb6256fdf16191c09caa699e26fccefd945b184aed463c"
+    ]
+  },
+  "split_seeds": [
+    7,
+    21,
+    84
+  ],
+  "fit_seeds": [
+    101,
+    202,
+    303
+  ]
+}

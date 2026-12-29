@@ -70,15 +70,15 @@ def fig_pipeline() -> None:
                                              arrowstyle="-|>", mutation_scale=9,
                                              color="#9c9c9c", linewidth=1))
 
-    ax.text(0.35, 4.28, "E2 · controlled retraining (same folds for every model)",
+    ax.text(0.35, 4.28, "E2 · three fits per model and strategy, shared partitions across models",
             fontsize=8.5, color=MUTED, va="center")
-    boxes(3.05, ["39,312 train\n283 held-out", "random vs\nscaffold split",
-                 "D-MPNN vs\nMorgan + RF", "PR-AUC, EF@k\ntop-k overlap"], "#e8f1fc")
+    boxes(3.05, ["39,124 labelled\n505 active", "3 random splits\n1 scaffold split",
+                 "D-MPNN vs\nMorgan + RF", "AP, EF@k\ntop-k overlap"], "#e8f1fc")
 
     ax.text(0.35, 2.28, "E0 / E1 · official artefacts",
             fontsize=8.5, color=MUTED, va="center")
     boxes(1.05, ["20 official\ncheckpoints", "hit.csv\n0.409 / 0.138",
-                 "3,646 -> 1,261\n-> 186", "MCTS rationale\n+ 283 predictions"], "#fdeadd")
+                 "3,646 → 1,261\nfiltered hits", "283 unlabelled\npredictions"], "#fdeadd")
 
     fig.savefig(config.FIGURES / "fig1_pipeline.png")
     plt.close(fig)
@@ -156,13 +156,13 @@ def fig_pr_curves() -> None:
         ax.text(0.985, prev + 0.02, f"random baseline ({prev:.3f})",
                 fontsize=6.5, color=MUTED, ha="right", va="bottom",
                 bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.2))
-        ax.set_title(f"{split.capitalize()} split", color=INK)
+        ax.set_title("Three random splits" if split == "random" else "One scaffold split, three fits", color=INK)
         ax.set_xlabel("Recall")
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1.02)
     axes[0].set_ylabel("Precision")
     axes[0].legend(frameon=False, fontsize=7, loc="upper right")
-    fig.suptitle("Precision-recall curves (line: mean of 3 seeds; band: ±1 SD)", fontsize=10)
+    fig.suptitle("Precision–recall curves · mean of three runs ± one sample SD", fontsize=10)
     fig.tight_layout()
     fig.savefig(config.FIGURES / "fig3_pr_curves.png")
     plt.close(fig)

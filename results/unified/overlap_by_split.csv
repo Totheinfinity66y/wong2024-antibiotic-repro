@@ -1,0 +1,13 @@
+split,arm,kind,split_seed,jaccard50,shared50,jaccard_active,jaccard_scaffolds
+random,full,rf_within,7,0.973856209,49.3333333,0.974358974,0.973333333
+random,full,rf_within,21,0.887240409,47,0.94384058,0.941370224
+random,full,rf_within,84,0.948215184,48.6666667,0.964912281,0.962962963
+random,matched,rf_within,7,0.948215184,48.6666667,1,1
+random,matched,rf_within,21,0.973856209,49.3333333,1,1
+random,matched,rf_within,84,1,50,1,1
+scaffold,full,rf_within,7,0.948215184,48.6666667,0.972222222,0.939393939
+scaffold,full,rf_within,21,0.676552551,40,0.598214286,0.80952381
+scaffold,full,rf_within,84,0.887240409,47,0.96969697,0.948717949
+scaffold,matched,rf_within,7,0.948717949,48.6666667,0.936507937,1
+scaffold,matched,rf_within,21,0.973856209,49.3333333,0.939393939,1
+scaffold,matched,rf_within,84,0.899809539,47.3333333,0.966666667,1

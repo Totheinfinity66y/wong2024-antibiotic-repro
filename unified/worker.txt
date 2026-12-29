@@ -1,0 +1,65 @@
+import os,sys,hashlib,io,lzma,subprocess,tempfile,zipfile,json
+from pathlib import Path
+
+def launch(source,dest,smoke=False):
+    import torch
+    import pandas as pd
+    if not smoke:
+        import shutil
+        print('python',sys.version.split()[0],'torch',torch.__version__,'cuda',torch.version.cuda,flush=True)
+        if shutil.which('nvidia-smi'):
+            subprocess.run(['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv'],check=False)
+        else:
+            print('nvidia-smi not available',flush=True)
+        print('torch CUDA available:',torch.cuda.is_available(),flush=True)
+    device_count=0 if smoke else torch.cuda.device_count()
+    print('detected GPUs',device_count,flush=True)
+    if not smoke and not device_count:
+        raise RuntimeError("GPU required. No silent CPU fallback.")
+    data=source.read_bytes()
+    if hashlib.sha256(data).hexdigest()!=EXPECTED:
+        raise ValueError("Frozen inputs changed")
+    with tempfile.TemporaryDirectory() as t:
+        work=Path(t)
+        import numpy as np
+        with np.load(io.BytesIO(lzma.decompress(data)),allow_pickle=False) as z:
+            (work/'assign.csv').write_bytes(z['assign'].tobytes())
+            (work/'jobs.csv').write_bytes(z['jobs'].tobytes())
+            e=z['edge'].astype('i')
+            edge=np.empty((2,e.shape[1]*2),dtype='i')
+            edge[:,::2],edge[:,1::2]=e,e[::-1]
+            np.savez(work/'wong.npz',V=z['V'][z['Vid']],E=z['E'][z['Eid']],edge=edge,
+                     vp=z['vp'],ep=z['ep'],rdkit=z['rdkit'],chemprop=z['chemprop'])
+        src=work/'unified'
+        src.mkdir()
+        for name,code in SOURCES.items():
+            (src/name).write_text(code,encoding='utf8')
+        dest.mkdir(exist_ok=True,parents=True)
+        workers=min(2,device_count) or 1
+        env=dict(os.environ,OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',PYTHONUNBUFFERED='1')
+        procs=[]
+        for i in range(workers):
+            dev='cpu' if smoke else f'cuda:{i}'
+            cmd=[sys.executable,'-m','unified.run','--task','wong','--model','gnn','--device',dev,
+                 '--design',str(work),'--out',str(dest),'--shard',str(i),'--shards',str(workers)]
+            if smoke: cmd.extend(['--seed','101','--fold','scaffold_7','--epochs','1'])
+            procs.append(subprocess.Popen(cmd,cwd=work,env=env))
+        status=[p.wait() for p in procs]
+        if any(status): raise RuntimeError(f'Worker failure {status}')
+        expect=1 if smoke else len(pd.read_csv(work/'jobs.csv'))
+        files=list(dest.glob('wong/*/gnn/*/fit.json'))
+        if len(files)!=expect: raise ValueError((len(files),expect))
+        print('Verified fits',len(files),flush=True)
+        # A single portable export supports download and independent CPU aggregation.
+        with zipfile.ZipFile(dest.parent/'gnn-results.zip','w',zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(files):
+                for p in (f,f.with_name('test.csv')):
+                    z.write(p,p.relative_to(dest))
+
+if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='--smoke':
+        launch(Path(sys.argv[2]).resolve(),Path(sys.argv[3]).resolve(),True)
+    else:
+        found=list(Path('/kaggle/input').rglob('wong.xz'))
+        if len(found)!=1: raise ValueError('Expected one private bundle')
+        launch(found[0],Path('/kaggle/working/fits'))

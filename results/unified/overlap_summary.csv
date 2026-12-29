@@ -1,0 +1,5 @@
+split,arm,kind,jaccard50,shared50,jaccard_active,jaccard_scaffolds,n_splits
+random,full,rf_within,0.936437267,48.3333333,0.961037278,0.959222173,3
+random,matched,rf_within,0.974023798,49.3333333,1,1,3
+scaffold,full,rf_within,0.837336048,45.2222222,0.846711159,0.899211899,3
+scaffold,matched,rf_within,0.940794566,48.4444444,0.947522848,1,3

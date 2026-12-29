@@ -1,7 +1,8 @@
 """02 · Build random and Bemis-Murcko scaffold splits.
 
-Both split families use the same cleaned training data and the same 80/10/10
-seeds, so the D-MPNN and the Morgan-fingerprint baseline see identical folds.
+Historical E2 only. Each model sees the same rows within a run. The three
+scaffold filenames represent one fixed partition reused for three fits.
+For genuinely varying grouped partitions, see unified/design.py.
 
 Random:   stratified on ACTIVITY, seeds 42/43/44.
 Scaffold: Bemis-Murcko scaffolds grouped, greedy descent by group size.

@@ -1,12 +1,12 @@
 """05 · Evaluate GNN vs fingerprint-RF predictions.
 
-Metrics: PR-AUC (primary), ROC-AUC, EF@5%, EF@10%, top-50 hit rate, plus
+Metrics: average precision (AP, stored as pr_auc), ROC-AUC, EF@5%, EF@10%, top-50 hit rate, plus
 top-k overlap, scaffold diversity and known-antibiotic SMARTS matches.
-PR-AUC gets a 1000-sample bootstrap 95% CI.
+AP gets a 1000-sample bootstrap 95% CI.
 
 Outputs:
     results/metrics.csv            one row per (split, seed, model)
-    results/metrics_summary.csv    mean +/- SD over the three seeds
+    results/metrics_summary.csv    mean +/- SD over runs (scaffold rows fixed)
     results/pr_curves.csv          PR curve points for figures
 """
 
@@ -191,7 +191,7 @@ def main() -> None:
                                "precision": float(p), "recall": float(r)})
 
             rows.append({k: v for k, v in res.items() if not k.startswith("_")})
-            print(f"{tag:14s} {model:18s} PR-AUC={res['pr_auc']:.3f} "
+            print(f"{tag:14s} {model:18s} AP={res['pr_auc']:.3f} "
                   f"[{res['pr_auc_ci_low']:.3f},{res['pr_auc_ci_high']:.3f}] "
                   f"ROC={res['roc_auc']:.3f} EF5={res['ef5']:.1f}")
 

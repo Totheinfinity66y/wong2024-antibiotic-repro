@@ -1,0 +1,7 @@
+task,left,right,shared_rows,shared_keys,row_jaccard
+wong,scaffold_7,scaffold_21,204,62,0.026764629
+wong,scaffold_7,scaffold_84,122,61,0.015835929
+wong,scaffold_21,scaffold_84,326,58,0.043466667
+esol,scaffold_7,scaffold_21,9,9,0.098901099
+esol,scaffold_7,scaffold_84,14,9,0.1627907
+esol,scaffold_21,scaffold_84,16,13,0.19047619
