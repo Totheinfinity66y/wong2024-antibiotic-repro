@@ -115,7 +115,27 @@ Wong, F., Zheng, E.J., Valeri, J.A. et al. **Discovery of a structural class of 
 python -m unittest discover -s tests -p "test_published.py" -v
 ```
 
-三个训练环境分别对应 Wong 的 Chemprop v1、[组员 CPU 复现](solubility_cpu/README.md)的 Chemprop 2.3.1、[统一协议](unified/README.md)的 Chemprop 2.2.1 特征编码和 PyTorch 实现。建议分开安装。公开结果以汇总表和校验值提供，模型及完整逐分子预测留在运行环境。
+三个训练环境分别对应 Wong 的 Chemprop v1、[组员 CPU 复现](solubility_cpu/README.md)的 Chemprop 2.3.1、[统一协议](unified/README.md)的 Chemprop 2.2.1 特征编码和 PyTorch 实现。建议分开安装。统一实验公开逐条预测、划分和拟合记录。组员 CPU 复现另附 8 份最佳权重。
+
+### 直接核验已保存的计算
+
+| 数据 | 文件 | 可复核的内容 |
+|---|---|---|
+| 统一协议 | [108 份预测与拟合记录](results/unified/predictions.zip) · [抗菌划分](results/unified/wong.csv.gz) · [溶解度划分](results/unified/esol.csv.gz) | 283,536 条测试评分、验证选轮和 11 张结果表 |
+| CPU 实验 A–C | [固定划分](solubility_cpu/data/solubility_split.csv) · [同集预测](solubility_cpu/runs/paired_test.csv) · [训练记录](solubility_cpu/runs/) | 两种训练预算、均值基线、森林与重编号检查 |
+| CPU 实验 D | [逐条预测](solubility_cpu/runs/split_study/predictions.csv) · [六份划分](solubility_cpu/runs/split_study/) · [八份权重索引](solubility_cpu/README.md) | 300 个测试位置，按原始行号与统一实验配对 |
+
+在 NumPy、pandas、scikit-learn 环境运行下列命令即可复算，无需 PyTorch、RDKit 或 GPU。建议先将 `OPENBLAS_NUM_THREADS` 设为 1。
+
+```bash
+python -m unified.replay
+python -m unified.reconcile
+python solubility_cpu/check_weights.py
+```
+
+也可执行 `python -m unittest discover -s tests -p "test_archives.py" -v` 一次运行全部归档核验。
+
+第一条从原始测试预测恢复公开表格。第二条核对组员报告和同集对照，第三条从 8 份权重重算 400 个测试分数。重复评估同一行会产生多个分数，以上数量均按预测位置计。
 
 以下命令只用于原始 E0–E3。原版代码见 [code](code/README.md)，对应图表见 [figures](figures/) 和 [results](results/)。
 

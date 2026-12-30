@@ -120,6 +120,15 @@ def compare_cpu(base=CPU, results=RESULTS):
     require(keys.source_index.tolist() == list(range(500)), "Missing structure rows")
     require((keys.canonical.nunique(), keys.scaffold.nunique(), sum(keys.scaffold == "")) ==
             (498, 148, 134), "Unexpected grouping keys")
+    frozen = results / "esol.csv.gz"
+    if frozen.exists():
+        digest_table = json.loads((results / "manifest.json").read_text(encoding="utf-8"))
+        require(digest(frozen.read_bytes()) == digest_table["files"]["esol"], frozen)
+        df = csv(frozen)
+        require(df.row_id.tolist() == keys.source_index.tolist(), "Unexpected unified source indices")
+        pd.testing.assert_frame_equal(df[["canonical", "scaffold"]], keys[["canonical", "scaffold"]])
+        require(df.smiles.tolist() == raw.smiles.tolist(), "Unexpected unified smiles")
+        close(df.y, raw[Y])
     check_demo(base, raw, keys.canonical)
     ledger = csv(results / "splits.csv").query("task=='esol'").set_index("fold")
     by_split = csv(results / "by_split.csv").query("task=='esol' and arm=='full'")

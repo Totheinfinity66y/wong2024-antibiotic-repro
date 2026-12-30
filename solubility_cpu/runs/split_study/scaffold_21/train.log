@@ -1,0 +1,127 @@
+chemprop train --data-path runs\split_study\scaffold_21\input.csv --output-dir runs\split_study\scaffold_21\nn --smiles-columns smiles --target-columns logSolubility --splits-column split --task-type regression --accelerator cpu --devices 1 --num-workers 0 --epochs 50 --batch-size 32 --metrics rmse mae --data-seed 21 --pytorch-seed 21
+2026-12-14T22:06:25 - INFO:chemprop.cli.main - Running in mode 'train' with args: {'smiles_columns': ['smiles'], 'reaction_columns': None, 'no_header_row': False, 'num_workers': 0, 'batch_size': 32, 'accelerator': 'cpu', 'devices': '1', 'rxn_mode': 'REAC_DIFF', 'multi_hot_atom_featurizer_mode': 'V2', 'keep_h': False, 'add_h': False, 'ignore_stereo': False, 'reorder_atoms': False, 'molecule_featurizers': None, 'descriptors_path': None, 'descriptors_columns': None, 'no_descriptor_scaling': False, 'no_atom_feature_scaling': False, 'no_atom_descriptor_scaling': False, 'no_bond_feature_scaling': False, 'no_bond_descriptor_scaling': False, 'atom_features_path': None, 'atom_descriptors_path': None, 'bond_features_path': None, 'bond_descriptors_path': None, 'constraints_path': None, 'constraints_to_targets': None, 'use_cuikmolmaker_featurization': False, 'config_path': None, 'data_path': [WindowsPath('runs/split_study/scaffold_21/input.csv')], 'output_dir': WindowsPath('runs/split_study/scaffold_21/nn'), 'remove_checkpoints': False, 'checkpoint': None, 'freeze_encoder': False, 'model_frzn': None, 'frzn_ffn_layers': 0, 'from_foundation': None, 'ensemble_size': 1, 'message_hidden_dim': [300], 'message_bias': False, 'depth': [3], 'undirected': False, 'dropout': 0.0, 'mpn_shared': False, 'aggregation': 'norm', 'aggregation_norm': 100, 'atom_messages': False, 'activation': 'RELU', 'activation_args': None, 'ffn_hidden_dim': [300], 'ffn_num_layers': 1, 'batch_norm': False, 'multiclass_num_classes': 3, 'atom_task_weights': None, 'atom_ffn_hidden_dim': [300], 'atom_ffn_num_layers': 1, 'atom_multiclass_num_classes': 3, 'bond_task_weights': None, 'bond_ffn_hidden_dim': [300], 'bond_ffn_num_layers': 1, 'bond_multiclass_num_classes': 3, 'atom_constrainer_ffn_hidden_dim': [300], 'atom_constrainer_ffn_num_layers': 1, 'bond_constrainer_ffn_hidden_dim': [300], 'bond_constrainer_ffn_num_layers': 1, 'weight_column': None, 'target_columns': ['logSolubility'], 'mol_target_columns': None, 'atom_target_columns': None, 'bond_target_columns': None, 'ignore_columns': None, 'no_cache': False, 'splits_column': 'split', 'task_type': 'regression', 'loss_function': None, 'v_kl': 0.0, 'eps': 1e-08, 'alpha': 0.1, 'metrics': ['rmse', 'mae'], 'tracking_metric': 'val_loss', 'show_individual_scores': False, 'task_weights': None, 'warmup_epochs': 2, 'init_lr': 0.0001, 'max_lr': 0.001, 'final_lr': 0.0001, 'epochs': 50, 'patience': None, 'min_delta': 0.0, 'grad_clip': None, 'class_balance': False, 'split': 'RANDOM', 'split_sizes': [0.8, 0.1, 0.1], 'split_key_molecule': 0, 'num_replicates': 1, 'num_folds': None, 'save_smiles_splits': False, 'save_data_splits': False, 'splits_file': None, 'data_seed': 21, 'pytorch_seed': 21}
+Wrote config file to runs\split_study\scaffold_21\nn\config.toml
+2026-12-14T22:06:25 - INFO:chemprop.cli.train - Pulling data from file(s): [WindowsPath('runs/split_study/scaffold_21/input.csv')]
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - train/val/test split_0 sizes: [400, 50, 50]
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - 
+         Summary of Training Data          
+┌─────────────────┬───────────────────────┐
+│       Statistic │ Value (logSolubility) │
+├─────────────────┼───────────────────────┤
+│     Num. smiles │                   400 │
+│    Num. targets │                   400 │
+│        Num. NaN │                     0 │
+│            Mean │                 -2.88 │
+│       Std. dev. │                  2.02 │
+│          Median │                 -2.73 │
+│ % within 1 s.d. │                   70% │
+│ % within 2 s.d. │                   95% │
+└─────────────────┴───────────────────────┘
+
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - 
+        Summary of Validation Data         
+┌─────────────────┬───────────────────────┐
+│       Statistic │ Value (logSolubility) │
+├─────────────────┼───────────────────────┤
+│     Num. smiles │                    50 │
+│    Num. targets │                    50 │
+│        Num. NaN │                     0 │
+│            Mean │                 -4.28 │
+│       Std. dev. │                  2.19 │
+│          Median │                  -4.6 │
+│ % within 1 s.d. │                   62% │
+│ % within 2 s.d. │                   98% │
+└─────────────────┴───────────────────────┘
+
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - 
+           Summary of Test Data            
+┌─────────────────┬───────────────────────┐
+│       Statistic │ Value (logSolubility) │
+├─────────────────┼───────────────────────┤
+│     Num. smiles │                    50 │
+│    Num. targets │                    50 │
+│        Num. NaN │                     0 │
+│            Mean │                  -3.4 │
+│       Std. dev. │                  2.06 │
+│          Median │                 -3.22 │
+│ % within 1 s.d. │                   72% │
+│ % within 2 s.d. │                   92% │
+└─────────────────┴───────────────────────┘
+
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - Train data: mean = [-2.8842225] | std = [2.02035876]
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - Caching training and validation datasets...
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - No loss function was specified! Using class default: <class 'chemprop.nn.metrics.MSE'>
+2026-12-14T22:06:26 - INFO:chemprop.cli.train - MPNN(
+  (message_passing): BondMessagePassing(
+    (W_i): Linear(in_features=86, out_features=300, bias=False)
+    (W_h): Linear(in_features=300, out_features=300, bias=False)
+    (W_o): Linear(in_features=372, out_features=300, bias=True)
+    (dropout): Dropout(p=0.0, inplace=False)
+    (tau): ReLU()
+    (V_d_transform): Identity()
+    (graph_transform): GraphTransform(
+      (V_transform): Identity()
+      (E_transform): Identity()
+    )
+  )
+  (agg): NormAggregation()
+  (bn): Identity()
+  (predictor): RegressionFFN(
+    (ffn): MLP(
+      (0): Sequential(
+        (0): Linear(in_features=300, out_features=300, bias=True)
+      )
+      (1): Sequential(
+        (0): ReLU()
+        (1): Dropout(p=0.0, inplace=False)
+        (2): Linear(in_features=300, out_features=1, bias=True)
+      )
+    )
+    (criterion): MSE(task_weights=[[1.0]])
+    (output_transform): UnscaleTransform()
+  )
+  (X_d_transform): Identity()
+  (metrics): ModuleList(
+    (0): RMSE(task_weights=[[1.0]])
+    (1): MAE(task_weights=[[1.0]])
+    (2): MSE(task_weights=[[1.0]])
+  )
+)
+2026-12-14T22:06:26 - WARNING:chemprop.cli.train - Unable to import TensorBoardLogger, reverting to CSVLogger (original error: Neither `tensorboard` nor `tensorboardX` is available. Try `pip install`ing either.
+Requirement 'tensorboardX' not met. HINT: Try running `pip install -U 'tensorboardX'`
+Requirement 'tensorboard' not met. HINT: Try running `pip install -U 'tensorboard'`).
+<ENV>\Lib\site-packages\lightning\pytorch\utilities\_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+<ENV>\Lib\site-packages\lightning\pytorch\trainer\connectors\data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=19` in the `DataLoader` to improve performance.
+<ENV>\Lib\site-packages\lightning\pytorch\loops\fit_loop.py:321: The number of training batches (13) is smaller than the logging interval Trainer(log_every_n_steps=50). Set a lower value for log_every_n_steps if you want to see logs for the training epoch.
+┌───┬─────────────────┬────────────────────┬────────┬───────┬───────┐
+│   │ Name            │ Type               │ Params │ Mode  │ FLOPs │
+├───┼─────────────────┼────────────────────┼────────┼───────┼───────┤
+│ 0 │ message_passing │ BondMessagePassing │  227 K │ train │     0 │
+│ 1 │ agg             │ NormAggregation    │      0 │ train │     0 │
+│ 2 │ bn              │ Identity           │      0 │ train │     0 │
+│ 3 │ predictor       │ RegressionFFN      │ 90.6 K │ train │     0 │
+│ 4 │ X_d_transform   │ Identity           │      0 │ train │     0 │
+│ 5 │ metrics         │ ModuleList         │      0 │ train │     0 │
+└───┴─────────────────┴────────────────────┴────────┴───────┴───────┘
+Trainable params: 318 K                                                        
+Non-trainable params: 0                                                        
+Total params: 318 K                                                            
+Total estimated model params size (MB): 1.273                                  
+Modules in train mode: 26                                                      
+Modules in eval mode: 0                                                        
+Total FLOPs: 0                                                                 
+<ENV>\Lib\site-packages\lightning\pytorch\core\saving.py:398: Skipping 'metrics' parameter because it is not possible to safely dump to YAML.
+<ENV>\Lib\site-packages\lightning\pytorch\trainer\connectors\data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=19` in the `DataLoader` to improve performance.
+Epoch 49/49 ---------------- 13/13 0:00:01 • 0:00:00 8.53it/s v_num: 0.000     
+                                                              train_loss_step: 
+                                                              0.039 val_loss:  
+                                                              0.220            
+                                                              train_loss_epoch:
+                                                              0.054            
+<ENV>\Lib\site-packages\lightning\pytorch\trainer\connectors\checkpoint_connector.py:149: `.predict(ckpt_path=None)` was called without a model. The best model of the previous `fit` call will be used. You can pass `.predict(ckpt_path='best')` to use the best model or `.predict(ckpt_path='last')` to use the last model. If you pass a value, this warning will be silenced.
+<ENV>\Lib\site-packages\lightning\pytorch\trainer\connectors\data_connector.py:434: The 'predict_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=19` in the `DataLoader` to improve performance.
+Predicting ---------------------------------- 2/2 0:00:00 • 0:00:00 10.64it/s 
+2026-12-14T22:08:01 - INFO:chemprop.cli.train - Test Set results:
+2026-12-14T22:08:01 - INFO:chemprop.cli.train - test/rmse: 0.8818244934082031
+2026-12-14T22:08:01 - INFO:chemprop.cli.train - test/mae: 0.6877872347831726
+2026-12-14T22:08:01 - INFO:chemprop.cli.train - Best model saved to 'runs\split_study\scaffold_21\nn\model_0\best.pt'

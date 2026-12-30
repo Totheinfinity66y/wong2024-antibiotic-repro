@@ -1,0 +1,5 @@
+smiles,logSolubility,split,canonical
+OCC(O)C(O)C(O)C(O)CO,0.06,train,OCC(O)C(O)C(O)C(O)CO
+OCC(O)C(O)C(O)C(O)CO,1.09,train,OCC(O)C(O)C(O)C(O)CO
+CCC1(C(=O)NC(=O)NC1=O)c2ccccc2,-2.322,val,CCC1(c2ccccc2)C(=O)NC(=O)NC1=O
+O=C1NC(=O)NC(=O)C1(CC)c1ccccc1,-2.322,val,CCC1(c2ccccc2)C(=O)NC(=O)NC1=O

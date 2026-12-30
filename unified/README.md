@@ -112,17 +112,24 @@ python -m unified.legacy --root /path/to/old/project --out runs/rechecked-legacy
 
 公开仓库中的四份历史复核表可直接阅览。[训练配置表](../results/legacy_training.csv)只保留九个参数字段及划分标记，不含本机路径。只有六行汇总均值时无法恢复命中分子身份。重训的预测应另存，便于与历史记录核对。
 
-## 6　核验已经完成的训练
+## 6　离线复核公开结果
 
-[组员 CPU 复现](../solubility_cpu/README.md)和统一实验分别保存原始运行记录。对照两版时，运行 [reconcile.py](reconcile.py) 检查样本、划分摘要、验证选轮和逐条预测。用 [replay.py](replay.py) 对完整的统一实验复算 11 张评价表。两个命令均不反序列化模型，不需要 GPU。仅需 NumPy、pandas 和 scikit-learn。
+使用 Python 3.12、NumPy、pandas、scikit-learn。在仓库根目录运行下列命令即可读出发布记录，全程不训练、无需 GPU。原训练环境仍用于从头拟合。
 
 ```bash
-python -m unified.reconcile --cpu /path/to/dmpnn_repro
-python -m unified.replay --design /path/to/runs/design --runs /path/to/runs/unified
+python -m unified.replay
+python -m unified.reconcile
+python solubility_cpu/check_weights.py
 ```
 
-若使用组内归档的 `Wong_ESOL_108.zip`，解压目录下直接包含 `design/` 与 `unified/`，将第二条命令的路径替换为这两个目录。
+| 文件 | 格式与用途 |
+|---|---|
+| [wong.csv.gz](../results/unified/wong.csv.gz) · [esol.csv.gz](../results/unified/esol.csv.gz) | 每行含 `row_id`、`smiles`、`y`、规范结构、Murcko 键和各次分配。空字符串是无环键，使用 `keep_default_na=False` 读取。 |
+| [predictions.zip](../results/unified/predictions.zip) | 108 组 `<task>/<fold>/<model>/<fit_seed>/{test.csv,fit.json}`。每个 CSV 使用 `row_id,y,score`，JSON 保留拟合参数、运行版本、行号与预测摘要。图模型另有 50 轮验证分数和选中轮次。 |
+| [provenance.csv](../results/unified/provenance.csv) · [manifest.json](../results/unified/manifest.json) | 对照每次拟合的预测摘要及两份冻结分配的文件摘要。预测压缩包 SHA-256 为 `9eec3745fd60dc3de8b1603f47147cf86d93df4a56c52bf965d3dba09b1988d4`。 |
 
-第一条命令读取组员原始目录中的 `data/` 和 `runs/`。第二条使用原训练的 `design/` 与 `unified/`，先从固定键重新生成分组并核对源表、行号及任务清单，再逐次检查预测 SHA-256 和验证选轮。复算使用临时目录。若要留存表格，可指定 `--out runs/replay`，路径须尚未使用。新训练的耗时和预测会变，用第 4 节的 `unified.evaluate` 另行评分。
+[replay.py](replay.py) 先从已保存的键重新生成分组，核对输入、任务清单和各子集摘要。随后核验 108 次拟合的行号、分数文件和验证选轮，重新计算 11 张表，包括 Top-50 并列极值。72 × 3,913 与 36 × 50 分别对应 281,736 个抗菌测试分数和 1,800 个溶解度分数。36 行 `mean3` 由程序从单模型分数取均值，不是新增拟合。
 
-只持有公开仓库时，运行 `python -m unittest discover -s tests -p "test_published.py" -v` 即可校验公开表格之间的数值关系。
+默认使用临时目录。保留复算输出可加 `--out runs/replay`，路径需尚未使用。若使用本地的原始运行目录可传 `--design runs/design --runs runs/unified`。新训练的预测和耗时会变化，请用第 4 节 `unified.evaluate` 单独评分。
+
+[reconcile.py](reconcile.py) 检查[组员溶解度实验](../solubility_cpu/README.md)的划分、预测、误差、选轮及与统一实验的逐份对照。也可传 `--cpu /path/to/dmpnn_repro` 指向组员原始解压目录。`check_weights.py` 从已知格式的八份组员权重读取数值，用 NumPy 验证输出。

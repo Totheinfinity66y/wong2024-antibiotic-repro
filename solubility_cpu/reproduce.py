@@ -52,7 +52,7 @@ def main():
 
     if args.mode in ("plots", "audit"):
         shutil.copytree(args.source / "data", out / "data")
-        skip = ["*.log", "*.ckpt", "checkpoints", "hparams.yaml"]
+        skip = ["*.log", "*.ckpt", "checkpoints"]
         if args.mode == "plots":
             skip.append("*.pt")
         shutil.copytree(args.source / "runs", out / "runs", ignore=shutil.ignore_patterns(*skip))

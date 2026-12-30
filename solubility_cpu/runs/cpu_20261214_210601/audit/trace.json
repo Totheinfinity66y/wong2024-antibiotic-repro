@@ -1,0 +1,70 @@
+{
+  "formula": "C12H11NO2",
+  "atoms": 15,
+  "bonds": 16,
+  "atom_matrix": [
+    15,
+    72
+  ],
+  "bond_matrix": [
+    32,
+    14
+  ],
+  "edge_index": [
+    2,
+    32
+  ],
+  "rev_edge_index": [
+    32
+  ],
+  "initial_edges": [
+    32,
+    300
+  ],
+  "atom_states": [
+    15,
+    300
+  ],
+  "fingerprint": [
+    1,
+    300
+  ],
+  "n_parameters": 318301,
+  "edge": [
+    1,
+    0
+  ],
+  "incoming": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      1
+    ]
+  ],
+  "kept": [
+    [
+      2,
+      1
+    ],
+    [
+      5,
+      1
+    ]
+  ],
+  "excluded": [
+    0,
+    1
+  ],
+  "max_message_delta": 1.1920928955078125e-07,
+  "scaled_output": -0.38474082946777344,
+  "prediction": -3.827307939529419,
+  "train_mean": -3.0268746867167917,
+  "train_std": 2.0804476671079177
+}

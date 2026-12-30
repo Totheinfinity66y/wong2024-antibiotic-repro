@@ -2,7 +2,7 @@
 
 [研究报告](report.md) · [统一实验对照](../results/solubility_comparison.csv) · [跨任务分析](../supplement.md) · [原始文件校验值](checksums.csv)
 
-本目录整合组员的 `dmpnn_repro`，保留 A–D 的脚本编号、结果汇总和原始运行编号。实验使用 Chemprop v2.3.1 的 [500 行教学样例](data/regression.csv)。498 个规范结构包含两组重复测量。相同结构的记录始终进入同一集合。这里的误差只代表这份示例数据。
+本目录整合组员的 `dmpnn_repro`，保留 A–D 的脚本编号、逐条预测和原始运行编号。实验使用 Chemprop v2.3.1 的 [500 行教学样例](data/regression.csv)。498 个规范结构包含两组重复测量。相同结构的记录始终进入同一集合。这里的误差只代表这份示例数据。
 
 | 实验 | 比较及样本 | 结果入口 |
 |---|---|---|
@@ -34,37 +34,46 @@ A、C 共训练两个图模型和一个森林。B 不重训。D 新增 12 次拟
 python -m unittest discover -s tests -p "test_published.py" -v
 ```
 
-取得组员原压缩包后，先解压到仓库外。下列 `/path/to/dmpnn_repro` 指含 `data` 与 `runs` 的目录。第一条命令只读取 CSV 和 JSON，检查固定测试集的预测、编号变化、各次划分、训练均值、验证选轮、模型误差与跨种子结果。第二条命令还需要 Matplotlib 与中文字体，从已存预测和日志重画图，不加载权重。第三条需要完整训练环境和可信来源的原始最佳权重，重新执行消息传递检查和模型推理。
+仓库已附全部测试预测、验证和训练日志、分组文件以及八份最佳权重。前三条命令分别核验配对表格、权重输出和图件，第四条使用 Chemprop 重载模型，需要下节的训练环境。
 
 ```bash
-python -m unified.reconcile --cpu /path/to/dmpnn_repro
-python solubility_cpu/reproduce.py plots --source /path/to/dmpnn_repro
-python solubility_cpu/reproduce.py audit --source /path/to/dmpnn_repro
+python -m unified.reconcile
+python solubility_cpu/check_weights.py
+python solubility_cpu/reproduce.py plots
+python solubility_cpu/reproduce.py audit
 ```
 
-[校验清单](checksums.csv)记录原包中输入、拟合结果和最佳权重的 SHA-256。文本以 LF 换行计，二进制按原字节计。原包 SHA-256 为 `bbcc5131fca0c6658407b5766c8a4f650965d40d23c7935d313ebf08137ac261`。原包中的个人目录、完整训练日志和重复的最后一轮检查点无需公开。逐条预测和权重保留在组员原包。公开报告中的样本编号均从零起算。
+- [逐行核验](../unified/reconcile.py)使用 NumPy 和 pandas，读取 CSV 和 JSON。核对源行号、完整结构键、骨架键、验证选轮、训练均值以及 50 个固定测试位置与 300 个实验 D 测试位置。
+- [权重核验](check_weights.py)只依赖 NumPy。程序先对照[原包校验值](checksums.csv)，从八个已知文件中读取指定的浮点张量，无需反序列化模型对象。默认使用[核验用分子图](data/audit_graphs.npz)，也可以在 RDKit 2023.09.6 下加 `--from-smiles` 直接按 [Chemprop v2 原子](https://github.com/chemprop/chemprop/blob/v2.3.1/chemprop/featurizers/atom.py)和[键](https://github.com/chemprop/chemprop/blob/v2.3.1/chemprop/featurizers/bond.py)的特征顺序编码。核验程序只适用于这里的八份权重。8 × 50 个分数均在绝对容差 0.00001 内，独立 NumPy 核验的最大绝对差约为 0.00000111。与原报告的 Chemprop 同环境重载检验分开记录。
+- `plots` 从原始记录重画五张图，额外需要 Matplotlib 和中文字体。它不加载权重。`audit` 复算消息传递、原子重编号及最佳模型输出。两种模式都先核对原始文件摘要，再复制到新目录运行。通过 `--source /path/to/dmpnn_repro` 可改读组员原压缩包的解压目录。
 
-## 从头训练
+## 最佳权重和运行记录
 
-建议独立的 Python 3.11 环境。以下版本来自组员原训练记录，安装取决于平台提供的发行包。绘图请安装微软雅黑、Noto Sans CJK 或苹方。训练环境需使用 Lightning 的 CSVLogger，脚本从 `model_0/trainer_logs/version_0/metrics.csv` 读取验证曲线。
+| 实验 | 最佳轮次 | 权重 | 输入与输出 |
+|---|---:|---|---|
+| A、B · 5 轮 | 5 | [best.pt](runs/cpu_20261214_210601/model_0/best.pt) | [运行记录](runs/cpu_20261214_210601/) · [重编号对照](runs/cpu_20261214_210601/audit/check.csv) |
+| C · 50 轮 | 33 | [best.pt](runs/cpu_20261214_215243/model_0/best.pt) | [运行记录](runs/cpu_20261214_215243/) · [四组配对](runs/paired_test.csv) |
+| D · random_7 | 50 | [best.pt](runs/split_study/random_7/nn/model_0/best.pt) | [划分](runs/split_study/random_7/input.csv) · [图模型](runs/split_study/random_7/nn/model_0/test_predictions.csv) · [森林](runs/split_study/random_7/rf_predictions.csv) · [日志](runs/split_study/random_7/train.log) |
+| D · random_21 | 24 | [best.pt](runs/split_study/random_21/nn/model_0/best.pt) | [划分](runs/split_study/random_21/input.csv) · [图模型](runs/split_study/random_21/nn/model_0/test_predictions.csv) · [森林](runs/split_study/random_21/rf_predictions.csv) · [日志](runs/split_study/random_21/train.log) |
+| D · random_84 | 50 | [best.pt](runs/split_study/random_84/nn/model_0/best.pt) | [划分](runs/split_study/random_84/input.csv) · [图模型](runs/split_study/random_84/nn/model_0/test_predictions.csv) · [森林](runs/split_study/random_84/rf_predictions.csv) · [日志](runs/split_study/random_84/train.log) |
+| D · scaffold_7 | 48 | [best.pt](runs/split_study/scaffold_7/nn/model_0/best.pt) | [划分](runs/split_study/scaffold_7/input.csv) · [图模型](runs/split_study/scaffold_7/nn/model_0/test_predictions.csv) · [森林](runs/split_study/scaffold_7/rf_predictions.csv) · [日志](runs/split_study/scaffold_7/train.log) |
+| D · scaffold_21 | 46 | [best.pt](runs/split_study/scaffold_21/nn/model_0/best.pt) | [划分](runs/split_study/scaffold_21/input.csv) · [图模型](runs/split_study/scaffold_21/nn/model_0/test_predictions.csv) · [森林](runs/split_study/scaffold_21/rf_predictions.csv) · [日志](runs/split_study/scaffold_21/train.log) |
+| D · scaffold_84 | 31 | [best.pt](runs/split_study/scaffold_84/nn/model_0/best.pt) | [划分](runs/split_study/scaffold_84/input.csv) · [图模型](runs/split_study/scaffold_84/nn/model_0/test_predictions.csv) · [森林](runs/split_study/scaffold_84/rf_predictions.csv) · [日志](runs/split_study/scaffold_84/train.log) |
 
-```bash
-python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r solubility_cpu/requirements.txt
-python -m pip check
-python solubility_cpu/reproduce.py splits
-python solubility_cpu/reproduce.py train --jobs 1
-```
+[实验 D 逐条预测](runs/split_study/predictions.csv)和[固定划分的森林结果](runs/rf_morgan_r2_2048_seed42/predictions.csv)使用从零起算的原始行号。原始 `dmpnn_repro` 压缩包 SHA-256 为 `bbcc5131fca0c6658407b5766c8a4f650965d40d23c7935d313ebf08137ac261`。清单中的文本以 LF 换行计算摘要，二进制按原字节计。已将训练日志中的本机绝对路径替换为 `<ENV>` 或 `<PROJECT>`。保留八份原始 `best.pt`，同时保留每轮指标和超参数文件。用于恢复优化器状态的 Lightning 检查点和重复展示报告的静态 HTML 预览未纳入仓库。
 
-`splits` 仅生成划分，依赖 pandas 和 RDKit。`train` 会从原始样例重新生成划分，依次训练、验证并作图，无需已有权重。默认串行，`--jobs 3` 对实验 D 的三个种子并行。每个模式写入根目录下的 `runs/cpu_<模式>`，例如 `runs/cpu_train/`。重复运行用 `--out runs/another_cpu_run` 指向新目录。已有目录会被拒绝。新训练以 `cpu_5` 和 `cpu_50` 命名，两者均独立初始化。数值会受依赖版本和并行环境影响。
+和[键](https://github.com/chemprop/chemprop/blob/v2.3.1/chemprop/featurizers/bond.py)的特征顺序编码。核验程序只适用于这里的八份权重。8 × 50 个分数均在绝对容差 0.00001 内，独立 NumPy 核验的最大绝对差约为 0.00000111。与原报告的 Chemprop 同环境重载检验分开记录。
+- `plots` 从原始记录重画五张图，额外需要 Matplotlib 和中文字体。它不加载权重。`audit` 复算消息传递、原子重编号及最佳模型输出。两种模式都先核对原始文件摘要，再复制到新目录运行。通过 `--source /path/to/dmpnn_repro` 可改读组员原压缩包的解压目录。
 
-| 脚本 | 工作内容 |
-|---|---|
-| [01](01_prepare.py) · [02](02_train.py) | 固定种子分组，启动 5 轮和 50 轮训练，保存均值基线 |
-| [03](03_audit.py) · [04](04_figures.py) | 检验反向边排除、读出、编号与标签还原，绘制图 1–3 |
-| [05](05_forest.py) · [06](06_compare.py) | Morgan 森林，同一测试集按源行号配对，绘制图 4 |
-| [07](07_splits.py) · [08](08_train_splits.py) | 六份分组留出，训练两类模型 |
-| [09](09_summary.py) · [10](10_plot_splits.py) | 重载最优权重，核对标签与误差，汇总并绘制图 5 |
-| [统一入口](reproduce.py) · [输出路径](workdir.py) | 路径和参数管理，隔离历史结果与新运行 |
+## 最佳权重和运行记录
 
-[统一协议](../unified/README.md)沿用实验 D 的分组规则，两个任务共用一个图网络实现。旧版 Wong 复现 E2 的分组和训练设置见[原版报告](../report.md)。
+| 实验 | 最佳轮次 | 权重 | 输入与输出 |
+|---|---:|---|---|
+| A、B · 5 轮 | 5 | [best.pt](runs/cpu_20261214_210601/model_0/best.pt) | [运行记录](runs/cpu_20261214_210601/) · [重编号对照](runs/cpu_20261214_210601/audit/check.csv) |
+| C · 50 轮 | 33 | [best.pt](runs/cpu_20261214_215243/model_0/best.pt) | [运行记录](runs/cpu_20261214_215243/) · [四组配对](runs/paired_test.csv) |
+| D · random_7 | 50 | [best.pt](runs/split_study/random_7/nn/model_0/best.pt) | [划分](runs/split_study/random_7/input.csv) · [图模型](runs/split_study/random_7/nn/model_0/test_predictions.csv) · [森林](runs/split_study/random_7/rf_predictions.csv) · [日志](runs/split_study/random_7/train.log) |
+| D · random_21 | 24 | [best.pt](runs/split_study/random_21/nn/model_0/best.pt) | [划分](runs/split_study/random_21/input.csv) · [图模型](runs/split_study/random_21/nn/model_0/test_predictions.csv) · [森林](runs/split_study/random_21/rf_predictions.csv) · [日志](runs/split_study/random_21/train.log) |
+| D · random_84 | 50 | [best.pt](runs/split_study/random_84/nn/model_0/best.pt) | [划分](runs/split_study/random_84/input.csv) · [图模型](runs/split_study/random_84/nn/model_0/test_predictions.csv) · [森林](runs/split_study/random_84/rf_predictions.csv) · [日志](runs/split_study/random_84/train.log) |
+| D · scaffold_7 | 48 | [best.pt](runs/split_study/scaffold_7/nn/model_0/best.pt) | [划分](runs/split_study/scaffold_7/input.csv) · [图模型](runs/split_study/scaffold_7/nn/model_0/test_predictions.csv) · [森林](runs/split_study/scaffold_7/rf_predictions.csv) · [日志](runs/split_study/scaffold_7/train.log) |
+| D · scaffold_21 | 46 | [best.pt](runs/split_study/scaffold_21/nn/model_0/best.pt) | [划分](runs/split_study/scaffold_21/input.csv) · [图模型](runs/split_study/scaffold_21/nn/model_0/test_predictions.csv) · [森林](runs/split_study/scaffold_21/rf_predictions.csv) · [日志](runs/split_study/scaffold_21/train.log) |
+| D · scaffold_84 | 31 | [best.pt](runs/split_study/scaffold_84/nn/model_0/best.pt) | [划分](runs/split_study/scaffold_84/input.csv) · [图模型](runs/split_study/scaffold_84/nn/model_0/test_predictions.csv) · [森林](runs/split_study/scaffold_84/rf_predictions.csv) · [日志](runs/split_study/scaffold_84/train.log) |
