@@ -1,12 +1,14 @@
 # 骨架留出下的抗菌活性预测与候选结构覆盖
 
-蒋卓睿 · 郭佳熹 · 赵一鸿　｜　机器学习课程第三次作业 · 第 07 组
+蒋卓睿 · 郭佳熹 · 赵一鸿　｜　上海交通大学机器学习课程 · 第 07 组
 
-**[研究正文](supplement.md)** · [主要结果](results/unified/summary.csv) · [逐划分对照](results/unified/by_split.csv) · [预测与训练记录](results/unified/predictions.zip) · [复现指南](unified/README.md)
+**[英文研究论文 · 全文](manuscript/paper.md)** · [LaTeX 与制图代码](manuscript/) · [统一实验详报](supplement.md) · [主要结果](results/unified/summary.csv) · [逐划分对照](results/unified/by_split.csv) · [预测与训练记录](results/unified/predictions.zip) · [复现指南](unified/README.md)
 
-**如果只能选出 50 个分子，整体排序更好的模型能多找到几个活性分子？**
+## Do Better Rankings Recover More Antibacterial Hits and Distinct Scaffolds?
 
-我们在 Wong 等公开的抗金黄色葡萄球菌活性数据集上比较了有向消息传递神经网络（D-MPNN）和 Morgan 指纹随机森林（Morgan+RF）。在训练中未见的骨架上，D-MPNN 的平均精度（Average Precision，AP）高出 **0.0463**，前 50 名却平均只多命中 **0.11** 个阳性。两份名单平均只重合 **19.78 个分子**。
+**如果只能选出 50 个分子，排序更好的模型能否找到更多阳性，覆盖更多种骨架？**
+
+我们在 Wong 等公开的抗金黄色葡萄球菌活性数据集上比较了有向消息传递神经网络（D-MPNN）和 Morgan 指纹随机森林（Morgan+RF）。在训练中未见的骨架上，D-MPNN 的平均精度（Average Precision，AP）高出 **0.0463**，前 50 名却平均只多命中 **0.11** 个阳性。两份名单平均只重合 **19.78 个分子**，其中 [12.48 个为阳性](manuscript/tables/pairs.csv)。
 
 从随机留出换到骨架留出，两种模型的阳性命中数分别减少约 19% 和 15%，命中阳性覆盖的不同骨架数却都减少了约一半。**评估筛选结果时，除了整体排序，还要看固定预算下命中了多少阳性，以及这些阳性来自多少种骨架。**
 
@@ -59,6 +61,14 @@ D-MPNN 的命中数下降约 **19%**，覆盖的活性骨架数下降约 **49%**
 
 实心点为实际覆盖，空心圈为随机抽样期望。骨架留出下，D-MPNN 平均覆盖 **11.00** 种骨架，低于相同命中数下的期望 **15.44**。森林相应为 **9.78** 和 **15.37**。在三份骨架划分上，两种模型的实际覆盖都低于各自的期望值，说明命中分子更集中在少数骨架上。[计算方法与结果](supplement.md#给定命中数之后结构覆盖还会下降吗)
 
+### 为什么第 21 号划分拉大了差距？
+
+![第 21 号骨架测试集上六份名单，三种颜色对应森林中最常见的三个骨架，黑点标出阳性](manuscript/figures/occupancy.svg)
+
+图中每格对应前 50 名中的一个位置。第 21 号划分上，森林的三个常见骨架在三次训练中分别占了 38、38、42 个名额，却只贡献 1、2、3 个阳性。图模型的三份名单都没有选中这三个骨架的成员。[逐位置记录](manuscript/tables/slots.csv) · [每个阳性的排名](manuscript/tables/positive_ranks.csv)
+
+我们保持预测分数和 50 个名额不变，依次尝试每种骨架最多保留 1、2、3 个分子。以每种最多两个为例，森林平均覆盖的阳性骨架从 9.78 种增至 15.00 种，但命中数在三份划分上分别变化 0、+9.33 和 −4.00。图模型的平均覆盖从 11.00 种增至 12.22 种，同时少命中 3.56 个阳性。这项事后分析说明了覆盖与命中的取舍，尚需在新数据上检验。[全部上限与并列敏感性](manuscript/tables/caps.csv) · [分析脚本](manuscript/analysis.py)
+
 ## 实验设计与结论边界
 
 抗菌任务使用 39,124 个有标签的分子，其中 505 个为阳性。随机留出按规范分子结构分组，骨架留出按 Bemis–Murcko 骨架分组。每次用 31,298 个分子训练，3,913 个验证，3,913 个测试。划分种子为 7、21、84，训练种子为 101、202、303。三份骨架测试集[存在部分重叠](results/unified/split_overlap.csv)，结论限于这组重复留出实验。
@@ -96,7 +106,7 @@ D-MPNN 的命中数下降约 **19%**，覆盖的活性骨架数下降约 **49%**
 
 [统一实验的 108 次拟合](results/unified/status.csv)包括抗菌分类 72 次和溶解度回归 36 次。抗菌任务包含完整训练和样本配平两个条件。原版 Wong 复现与组员早期的 CPU 复现另行统计。
 
-[研究正文](supplement.md) · [数据索引](数据与结果说明.md) · [分组和训练方法](unified/README.md) · [划分清单](results/unified/splits.csv) · [运行环境与校验值](results/unified/provenance.csv)
+[统一实验详报](supplement.md) · [数据索引](数据与结果说明.md) · [分组和训练方法](unified/README.md) · [划分清单](results/unified/splits.csv) · [运行环境与校验值](results/unified/provenance.csv)
 
 从仓库根目录运行下面的命令即可交叉核对原版 E2、组员 CPU 实验和统一实验的公开表格。只需要 NumPy 和 pandas，不涉及训练。
 

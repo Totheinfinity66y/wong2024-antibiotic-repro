@@ -28,3 +28,15 @@ Thumbs.db
 .idea/
 
 .venv/
+
+# Keep private submission files and local TeX products out of the public paper
+/manuscript/course-ids.tex
+/manuscript/main.aux
+/manuscript/main.bbl
+/manuscript/main.blg
+/manuscript/main.log
+/manuscript/main.out
+/manuscript/main.pdf
+/manuscript/main.synctex.gz
+/manuscript/figures/*.pdf
+/manuscript/*.pdf
