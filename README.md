@@ -1,77 +1,139 @@
-# 分子性质预测中的骨架外推与候选选择
+# 骨架留出下的抗菌活性预测与候选结构覆盖
 
-> 机器学习课程第三次作业 · 第 07 组
-> 蒋卓睿 · 郭佳熹 · 赵一鸿
+蒋卓睿 · 郭佳熹 · 赵一鸿　｜　机器学习课程第三次作业 · 第 07 组
 
-[跨任务研究](supplement.md) · [统一实验主表](results/unified/summary.csv) · [Wong 复现](report.md) · [CPU 溶解度复现](solubility_cpu/report.md) · [数据索引](数据与结果说明.md)
+**[研究正文](supplement.md)** · [主要结果](results/unified/summary.csv) · [逐划分对照](results/unified/by_split.csv) · [预测与训练记录](results/unified/predictions.zip) · [复现指南](unified/README.md)
 
-**在相同筛选预算下，一份名单能命中多少活性分子，又能覆盖多少种骨架？** 本组用 Wong 等公开的金黄色葡萄球菌活性数据评价排序和名单，用组员的 500 行水溶解度样例检验换成骨架留出后回归误差的变化。
+**如果只能选出 50 个分子，整体排序更好的模型能多找到几个活性分子？**
 
-## 三组实验与数据入口
+我们在 Wong 等公开的抗金黄色葡萄球菌活性数据集上比较了有向消息传递神经网络（D-MPNN）和 Morgan 指纹随机森林（Morgan+RF）。在训练中未见的骨架上，D-MPNN 的平均精度（Average Precision，AP）高出 **0.0463**，前 50 名却平均只多命中 **0.11** 个阳性。两份名单平均只重合 **19.78 个分子**。
 
-| 研究 | 样本与重复单位 | 可以回答的问题 |
-|---|---|---|
-| [CPU 溶解度 A–D](solubility_cpu/README.md) | 500 行。固定种子 42 比较训练预算，另做六份留出，每份各训练一次图模型和森林 | 增加训练轮次会怎样改变同集排名？骨架留出是否也会影响回归？ |
-| [原版 E0–E3](report.md) | 核验官方计算示例。E2 用三份分层随机划分和一份固定骨架划分 | 在固定测试集上，不同方法会选出相同的分子吗？ |
-| [原始预测复核](results/legacy_rows.csv) | 18 份既有预测，逐一对齐测试标签 | 命中的活性分子覆盖多少个非空骨架？名单差异是否超过同一模型重训的变化？ |
-| [统一协议](supplement.md) | 每项任务各三份随机、三份骨架留出。每份数据、每种模型各训练三次 | 更换数据划分和重新训练分别引入多大波动？控制阳性数与阳性率后还观察到多少差异？ |
+从随机留出换到骨架留出，两种模型的阳性命中数分别减少约 19% 和 15%，命中阳性覆盖的不同骨架数却都减少了约一半。**评估筛选结果时，除了整体排序，还要看固定预算下命中了多少阳性，以及这些阳性来自多少种骨架。**
 
-跨任务比较采用下方的**统一协议**。复现原作业时按各自报告读取原版分数。同一份测试数据上的单次训练、三次训练均值和三成员集成分别列出。
+## 主要结果
 
-## 统一协议结果
+| 测试方式 | 模型 | AP ± 划分间标准差 | 前 50 名阳性数 | 阳性覆盖的骨架数 |
+|---|---|---:|---:|---:|
+| 随机留出 | D-MPNN | 0.4160 ± 0.0500 | 23.44 | 21.67 |
+| 随机留出 | Morgan+RF | 0.4054 ± 0.0747 | 22.33 | 21.33 |
+| 骨架留出 | D-MPNN | 0.3345 ± 0.0247 | 19.00 | 11.00 |
+| 骨架留出 | Morgan+RF | 0.2882 ± 0.0614 | 18.89 | 9.78 |
 
-[108 次拟合已全部完成](results/unified/status.csv)。抗菌任务 72 次，溶解度任务 36 次。两项任务分别拟合，使用相同的分组算法。下表采用完整训练集，每份留出先平均三次单模型结果，再对三份划分等权平均。
+每份测试集包含 3,913 个分子。AP 概括整份名单的排序表现。命中数统计前 50 名中有实验阳性标签的分子，骨架数统计这些阳性分子中不同的非空 Bemis–Murcko 骨架。无环阳性[单独记录](results/unified/per_run.csv)。
 
-| 抗菌模型 | 随机 AP | 骨架 AP | 随机 / 骨架的前 50 名阳性数 | 随机 / 骨架的活性骨架数 |
+表中使用完整训练集。每种留出方式各有三份划分。先在每份划分内平均三次单模型的指标，再对三份划分等权平均。标准差描述三份均值之间的波动。
+
+### 1. 模型排名反转，D-MPNN 的平均优势主要来自一份划分
+
+在[原版 E2 的固定骨架测试集](results/metrics_summary.csv)上，随机森林的平均 AP 高于 D-MPNN（0.1872 与 0.1571）。统一分组规则并在每份划分上重复训练后，D-MPNN 平均领先 **0.0463**。两版的分组、特征和训练设置均有变化，无法单独确定排名反转的原因。
+
+| 骨架划分种子 | D-MPNN 的 AP | 森林的 AP | AP 差值 | 前 50 名阳性数之差 |
 |---|---:|---:|---:|---:|
-| D-MPNN | 0.4160 | 0.3345 | 23.44 / 19.00 | 21.67 / 11.00 |
-| Morgan+RF | 0.4054 | 0.2882 | 22.33 / 18.89 | 21.33 / 9.78 |
+| 7 | 0.3237 | 0.3506 | −0.0269 | −3.67 |
+| 21 | 0.3627 | 0.2279 | +0.1348 | +7.00 |
+| 84 | 0.3170 | 0.2860 | +0.0310 | −3.00 |
 
-**同样的命中数，名单可以很不同。** 骨架留出下，两种模型平均命中约 19 个阳性，前 50 名中平均只有 19.78 个分子重复入选。图模型的平均 AP 更高，但三份骨架测试中只有两份 AP 高于森林。种子 21 对平均差异的贡献最大。森林第 50 名的并列处理足以改变两者按命中数的排名。
+差值均为 D-MPNN 减去森林。种子 21 上的差距最大。只看种子 7 和 84，平均 AP 差缩小到 **0.0020**。主结果保留全部三份划分。现有结果不足以断言图模型稳定优于森林。[逐划分数据](results/unified/by_split.csv)
 
-**结构覆盖的下降幅度超过命中数。** 从随机留出换到骨架留出，图模型和森林的活性骨架数分别减少约 49% 和 54%。水溶解度任务中，D-MPNN 的 RMSE 从 0.6926 升至 0.8444，森林从 1.5203 升至 1.6433。
+### 2. 两份名单各命中约 19 个阳性，却只共同选中约 20 个分子
 
-[补充研究](supplement.md)还报告了 3,023 个共同测试分子的对照、训练正负例数配平、测试阳性率标准化和三成员集成。三份留出共享同一数据来源，均值与波动用于描述本次实验。
+在种子 84 的测试集上，D-MPNN 的 AP 高出 0.0310，前 50 名却平均少命中 3 个阳性。汇总三份骨架划分，两种模型的平均命中数仅差 0.11。改变森林第 50 名处同分分子的取舍，平均命中数可在 18.56–19.22 之间变化，包含 D-MPNN 的 19.00。[并列分数分析](results/unified/cutoff_sensitivity.csv)
 
-![前 50 名中实际与等命中数下的预期骨架覆盖](figures/fig6_active_coverage.svg)
+固定测试集后，更换模型带来的名单变化大于重训同一模型带来的变化。下表统计两份前 50 名名单的交集，包含阳性和阴性。
 
-图中实心点为命中阳性中的不同非空骨架数。空心圈为在同一测试集中随机抽取相同数量阳性时的期望。在三份骨架留出中，两种模型的实际覆盖均低于各自的参照。
+| 比较方式 | 每份划分的配对数 | 平均共同入选数 / 50 | 平均 Jaccard 相似度 |
+|---|---:|---:|---:|
+| 两次 D-MPNN 训练 | 3 | 36.78 | 0.587 |
+| 两次森林训练 | 3 | 45.22 | 0.837 |
+| D-MPNN 与森林 | 9 | 19.78 | 0.261 |
 
-## 组员 CPU 复现与统一实验的对照
+先在每份骨架划分内对所有配对取平均，再对三份划分等权平均。配对之间会共用同一次训练的结果。[逐对名单交集](results/unified/overlap.csv) · [汇总](results/unified/overlap_summary.csv)
 
-使用同一份 [500 行溶解度样例](solubility_cpu/data/regression.csv)。组员实验 D 与统一实验的六份划分逐行相同，18 组训练、验证和测试行号摘要全部匹配。下表比较各自的单模型 RMSE，数值越低越好。
+### 3. 从随机留出换到骨架留出，活性骨架覆盖减少约一半
 
-| 模型 | CPU 随机 | 统一随机 | CPU 骨架 | 统一骨架 |
+D-MPNN 的命中数下降约 **19%**，覆盖的活性骨架数下降约 **49%**。森林的降幅分别约为 **15%** 和 **54%**。同时，测试集全部阳性分子所覆盖的非空骨架也从平均 51.33 种减至 35.33 种。
+
+为区分测试集构成和模型选择的影响，我们固定每次实际命中数，从同一测试集的全部阳性中等概率、不放回地抽取相同数量的分子，计算预期覆盖的骨架数。
+
+![随机与骨架留出下，前 50 名阳性的实际骨架覆盖与相同命中数下的随机抽样期望](figures/fig6_active_coverage.svg)
+
+实心点为实际覆盖，空心圈为随机抽样期望。骨架留出下，D-MPNN 平均覆盖 **11.00** 种骨架，低于相同命中数下的期望 **15.44**。森林相应为 **9.78** 和 **15.37**。在三份骨架划分上，两种模型的实际覆盖都低于各自的期望值，说明命中分子更集中在少数骨架上。[计算方法与结果](supplement.md#给定命中数之后结构覆盖还会下降吗)
+
+## 实验设计与结论边界
+
+抗菌任务使用 39,124 个有标签的分子，其中 505 个为阳性。随机留出按规范分子结构分组，骨架留出按 Bemis–Murcko 骨架分组。每次用 31,298 个分子训练，3,913 个验证，3,913 个测试。划分种子为 7、21、84，训练种子为 101、202、303。三份骨架测试集[存在部分重叠](results/unified/split_overlap.csv)，结论限于这组重复留出实验。
+
+| 进一步的问题 | 对照结果 |
+|---|---|
+| 测试阳性率能解释 AP 差距吗？ | 将测试阳性率加权至 505/39,124 后，随机与骨架留出的 AP 差距变化很小。再将各训练集配平到 196 个阳性和 30,885 个阴性，D-MPNN 的差距从 0.0848 缩小到 0.0462，森林从 0.1174 缩小到 0.0651。配平同时改变了训练集的分子组成。[配平结果](results/unified/summary.csv) |
+| 固定测试分子后，差距还在吗？ | 在两种方案都留出过的 3,023 个分子上，按种子 7、21、84 的顺序各取首次留出预测。完整训练下，D-MPNN 的随机与骨架 AP 分别为 0.5257 和 0.3697，森林为 0.4115 和 0.2973。合并不同模型的分数可能受尺度差异影响。[共同测试集](results/unified/common_test.csv) · [按来源分组](results/unified/common_blocks.csv) |
+| 集成能增加覆盖吗？ | 对同一划分的三个 D-MPNN 逐分子平均预测，骨架留出的 AP 从 0.3345 升至 0.3584，平均命中数从 19.00 升至 19.33，平均活性骨架数仍为 11.00。[集成对照](results/unified/by_split.csv) |
+
+本研究用已有标签回顾性评价候选名单。Wong 等用候选分子与训练集活性分子的指纹相似度及经典结构过滤规则判断新颖性。本组在训练前留出整个骨架组，用于检验模型对未见骨架的泛化。骨架覆盖数不能用于判定发现了多少类新抗生素。
+
+## 原版复现与跨任务对照
+
+### Wong 抗菌活性实验提供了固定测试集上的重训对照
+
+[原版复现报告](report.md)保留 E0–E3 的原始条件。复核 [18 份历史预测](results/legacy_rows.csv)和[划分校验值](results/legacy_checks.json)后，我们确认旧版三个骨架种子共用一份划分，随机组则有三份不同的划分。旧版骨架组只能反映固定测试集上的训练波动。新版在每份划分上重复训练，分别报告[划分间与划分内的波动](results/unified/summary.csv)。
+
+### 水溶解度预测在骨架留出下也出现误差上升
+
+[组员 CPU 复现](solubility_cpu/report.md)和统一实验都使用同一份 [500 行溶解度样例](solubility_cpu/data/regression.csv)。组员实验 D 与统一实验的六份划分逐行相同，18 组训练、验证和测试行号摘要全部匹配。下表报告均方根误差（RMSE），数值越小越好。两个任务独立训练，比较的是各自任务内的变化。
+
+| 模型 | 组员随机 | 统一随机 | 组员骨架 | 统一骨架 |
 |---|---:|---:|---:|---:|
 | D-MPNN | 0.6915 | 0.6926 | 0.8389 | 0.8444 |
 | Morgan+RF | 1.5096 | 1.5203 | 1.6415 | 1.6433 |
 
-[逐划分对照](results/solubility_comparison.csv)保留两版的 RMSE、MAE 及差值。CPU 复现中划分种子也用于训练。统一实验在每份划分上各训练三次。D-MPNN 的实现和软件版本也有差异，无法将差值单独归因于硬件。
+[逐划分对照](results/solubility_comparison.csv)保留两版的 RMSE、MAE 及差值。CPU 复现中划分种子也用于训练。统一实验在每份划分上各训练三次。两版溶解度实验都使用 CPU，D-MPNN 的训练实现和软件版本有差异。
 
 [组员实验 A–C](solubility_cpu/runs/paired_scores.csv)单独使用种子 42。在同一批 50 条测试记录上，5 轮 D-MPNN 的 RMSE 为 1.4735，森林为 1.3593。训练预算增加到 50 轮后，验证集选中的第 33 轮为 0.7032。这组对照不进入实验 D 的平均值。
 
 [CPU 运行与核验](solubility_cpu/README.md) · [实验 D 逐次结果](solubility_cpu/runs/split_study/scores.csv) · [跨种子汇总](solubility_cpu/runs/split_study/summary.csv) · [统一实验指南](unified/README.md)
 
-## 论文
+## 数据和复现入口
 
-Wong, F., Zheng, E.J., Valeri, J.A. et al. **Discovery of a structural class of antibiotics with explainable deep learning.** *Nature* **626**, 177–185 (2024).
+[统一实验的 108 次拟合](results/unified/status.csv)包括抗菌分类 72 次和溶解度回归 36 次。抗菌任务包含完整训练和样本配平两个条件。原版 Wong 复现与组员早期的 CPU 复现另行统计。
 
-- DOI: <https://doi.org/10.1038/s41586-023-06887-8>
-- Nature 页面（需订阅）: <https://www.nature.com/articles/s41586-023-06887-8>
-- PMC 免费全文: <https://pmc.ncbi.nlm.nih.gov/articles/PMC10866013/>
-- 仓库内 PDF: [`paper/Wong-2024-antibiotics-deep-learning.pdf`](paper/Wong-2024-antibiotics-deep-learning.pdf)（46 页，MIT DSpace 作者稿）
+[研究正文](supplement.md) · [数据索引](数据与结果说明.md) · [分组和训练方法](unified/README.md) · [划分清单](results/unified/splits.csv) · [运行环境与校验值](results/unified/provenance.csv)
 
-关于 PDF：该文为绿色开放获取，Nature 页面本身需订阅；仓库内的 PDF 取自 MIT DSpace（handle `1721.1/153216`，页面标注 CC BY-NC-SA）。它是第三方作品，**不在本仓库的 MIT / CC BY 许可范围内**，版权归原作者与出版方；这里仅用于学术阅读与复现对照。
+从仓库根目录运行下面的命令即可交叉核对原版 E2、组员 CPU 实验和统一实验的公开表格。只需要 NumPy 和 pandas，不涉及训练。
 
-原始资源：
+```bash
+python -m unittest discover -s tests -p "test_published.py" -v
+```
 
-| 资源 | 地址 | 用途 |
+三个训练环境分别对应 Wong 复现的 Chemprop v1、[组员 CPU 复现](solubility_cpu/README.md)的 Chemprop 2.3.1、[统一协议](unified/README.md)的 Chemprop 2.2.1 特征编码和 PyTorch 实现。建议分开安装。统一实验公开逐条预测、划分和拟合记录。组员 CPU 复现另附 8 份最佳权重。
+
+### 无需重新训练的逐条核验
+
+| 数据 | 文件 | 可复核的内容 |
 |---|---|---|
-| 论文代码 | <https://github.com/felixjwong/antibioticsai>（MIT） | 官方 checkpoint、示例数据、筛选 notebook |
-| 数据归档 | <https://doi.org/10.5281/zenodo.10095879> | `working_example`、`notebooks`、12M 预测 |
-| Nature Protocols 教程 | <https://github.com/felixjwong/protocol> | 小规模端到端工作示例 |
+| 统一协议 | [108 份预测与拟合记录](results/unified/predictions.zip) · [抗菌划分](results/unified/wong.csv.gz) · [溶解度划分](results/unified/esol.csv.gz) | 283,536 条测试评分、验证选轮和 11 张结果表 |
+| CPU 实验 A–C | [固定划分](solubility_cpu/data/solubility_split.csv) · [同集预测](solubility_cpu/runs/paired_test.csv) · [训练记录](solubility_cpu/runs/) | 两种训练预算、均值基线、森林与重编号检查 |
+| CPU 实验 D | [逐条预测](solubility_cpu/runs/split_study/predictions.csv) · [六份划分](solubility_cpu/runs/split_study/) · [八份权重索引](solubility_cpu/README.md) | 300 个测试位置，按原始行号与统一实验配对 |
 
-## 原版复现范围
+在 NumPy、pandas、scikit-learn 环境运行下列命令即可复算，无需 PyTorch、RDKit 或 GPU。建议先将 `OPENBLAS_NUM_THREADS` 设为 1。
+
+```bash
+python -m unified.replay
+python -m unified.reconcile
+python solubility_cpu/check_weights.py
+```
+
+也可执行 `python -m unittest discover -s tests -p "test_archives.py" -v` 一次运行全部归档核验。
+
+第一条从原始测试预测恢复公开表格。第二条核对组员报告和同集对照，第三条从 8 份权重重算 400 个测试分数。重复评估同一行会产生多个分数，以上数量均按预测位置计。
+
+## 原版 Wong 复现资料
+
+原版复核官方示例、已发布的命中清单与局部解释。未在本地重新推理完整的 1,200 万分子库。新版三成员集成与论文的十模型评价、二十模型筛选规模不同。
+
+<details>
+<summary>原版 E0–E3、历史指标与图 1–5</summary>
+
+### 原版复现范围
 
 - **E0**　20 个官方 checkpoint 的示例预测为 0.409162，MCTS 片段得分为 0.138。对已发布的 3,646 条命中应用过滤后保留 1,261 条。另核对官方片段文件有 186 行。
 - **E1**　对 283 个无标签分子做集成预测。该文件不参与 E2 有标签测试集的评价。
@@ -95,7 +157,7 @@ Wong, F., Zheng, E.J., Valeri, J.A. et al. **Discovery of a structural class of 
 
 旧骨架训练集有 196 个阳性，随机组有 404 个，测试阳性率分别为 3.96% 和 1.30%。原表的差值同时包含正例数量与测试构成变化。固定骨架划分下，D-MPNN 和普通森林各自三次训练之间的名单 Jaccard 分别为 0.495 和 0.899。两模型交叉比较的均值为 0.299。
 
-### 图
+### 原版图件
 
 ![图 1 · 复现与受控实验流程](figures/fig1_pipeline.png)
 
@@ -107,41 +169,16 @@ Wong, F., Zheng, E.J., Valeri, J.A. et al. **Discovery of a structural class of 
 
 ![图 5 · rationale 高亮与骨架聚类](figures/fig5_rationales.png)
 
-## 如何复现
+</details>
 
-从仓库根目录运行下面的命令即可交叉核对原版 E2、组员 CPU 实验和统一实验的公开表格。只需要 NumPy 和 pandas，不涉及训练。
-
-```bash
-python -m unittest discover -s tests -p "test_published.py" -v
-```
-
-三个训练环境分别对应 Wong 的 Chemprop v1、[组员 CPU 复现](solubility_cpu/README.md)的 Chemprop 2.3.1、[统一协议](unified/README.md)的 Chemprop 2.2.1 特征编码和 PyTorch 实现。建议分开安装。统一实验公开逐条预测、划分和拟合记录。组员 CPU 复现另附 8 份最佳权重。
-
-### 直接核验已保存的计算
-
-| 数据 | 文件 | 可复核的内容 |
-|---|---|---|
-| 统一协议 | [108 份预测与拟合记录](results/unified/predictions.zip) · [抗菌划分](results/unified/wong.csv.gz) · [溶解度划分](results/unified/esol.csv.gz) | 283,536 条测试评分、验证选轮和 11 张结果表 |
-| CPU 实验 A–C | [固定划分](solubility_cpu/data/solubility_split.csv) · [同集预测](solubility_cpu/runs/paired_test.csv) · [训练记录](solubility_cpu/runs/) | 两种训练预算、均值基线、森林与重编号检查 |
-| CPU 实验 D | [逐条预测](solubility_cpu/runs/split_study/predictions.csv) · [六份划分](solubility_cpu/runs/split_study/) · [八份权重索引](solubility_cpu/README.md) | 300 个测试位置，按原始行号与统一实验配对 |
-
-在 NumPy、pandas、scikit-learn 环境运行下列命令即可复算，无需 PyTorch、RDKit 或 GPU。建议先将 `OPENBLAS_NUM_THREADS` 设为 1。
-
-```bash
-python -m unified.replay
-python -m unified.reconcile
-python solubility_cpu/check_weights.py
-```
-
-也可执行 `python -m unittest discover -s tests -p "test_archives.py" -v` 一次运行全部归档核验。
-
-第一条从原始测试预测恢复公开表格。第二条核对组员报告和同集对照，第三条从 8 份权重重算 400 个测试分数。重复评估同一行会产生多个分数，以上数量均按预测位置计。
+<details>
+<summary>原版环境、数据准备和执行命令</summary>
 
 以下命令只用于原始 E0–E3。原版代码见 [code](code/README.md)，对应图表见 [figures](figures/) 和 [results](results/)。
 
 ### 1. 环境
 
-论文的 Chemprop v1 对版本敏感：**torch 必须 ≤ 2.5**（≥2.6 的 `torch.load(weights_only=True)` 会拒绝旧 checkpoint）；RDKit 固定 2023.09.x 以匹配 `rdkit_2d_normalized`。
+原版使用 Chemprop v1。下列命令固定原训练环境的 PyTorch 版本，并使用 RDKit 2023.09.6 匹配 `rdkit_2d_normalized`。
 
 ```bash
 conda create -n wong-repro python=3.10 -y
@@ -171,11 +208,11 @@ cd "$CACHE/antibioticsai"
 git sparse-checkout set final_checkpoints/antibiotic_staph working_example notebooks
 ```
 
-解压后核对：`train.csv` 39,312 行 / 512 active；`test.csv` 283 行；`hits.csv` 3,646 行；`rationales.csv` 186 行；`antibiotic_staph/` 20 个 checkpoint。
+解压后核对 `train.csv` 的 39,312 行（含 512 个阳性）、`test.csv` 的 283 行、`hits.csv` 的 3,646 行、`rationales.csv` 的 186 行和 `antibiotic_staph/` 的 20 个 checkpoint。运行后续脚本前请返回本仓库根目录。
 
 ### 3. 指向本机路径
 
-`code/config.py` 里的 `CACHE` 与 `PYTHON` 是作者本机路径。运行前改成你的路径：
+`code/config.py` 里的 `CACHE` 与 `PYTHON` 是作者本机路径。运行前改为本机的实际路径。
 
 ```python
 CACHE = Path("/path/to/wong2024")
@@ -205,9 +242,24 @@ python code/08_make_figures.py
 
 E0 的官方门槛命令、Chemprop 的两个本地补丁（Windows 下 `num_workers=0`、`--prop_delta 0.1`）以及每个脚本的职责，见 [`code/README.md`](code/README.md)。
 
-## 外推边界
+</details>
 
-未在本地重新推理 1,200 万分子的全库。本文复核已发布的候选过滤计数，另在有标签的留出数据上评价排序。三个成员的集成与论文十模型评价及二十模型筛选的规模均不同。溶解度使用 500 行教学样例。水溶解度和抗菌活性的指标量纲不同，仅比较各自任务内部的变化。
+## 原始论文与数据来源
+
+Wong, F., Zheng, E.J., Valeri, J.A. et al. **Discovery of a structural class of antibiotics with explainable deep learning.** *Nature* **626**, 177–185 (2024).
+
+- DOI <https://doi.org/10.1038/s41586-023-06887-8>
+- Nature 页面（需订阅） <https://www.nature.com/articles/s41586-023-06887-8>
+- PMC 免费全文 <https://pmc.ncbi.nlm.nih.gov/articles/PMC10866013/>
+- 仓库内 PDF [`paper/Wong-2024-antibiotics-deep-learning.pdf`](paper/Wong-2024-antibiotics-deep-learning.pdf)（46 页，MIT DSpace 作者稿）
+
+仓库内的 PDF 取自 MIT DSpace（handle `1721.1/153216`，页面标注 CC BY-NC-SA）。它是第三方作品，版权归原作者与出版方。本仓库的 MIT 和 CC BY 许可不适用于该稿。
+
+| 资源 | 地址 | 用途 |
+|---|---|---|
+| 论文代码 | <https://github.com/felixjwong/antibioticsai>（MIT） | 官方 checkpoint、示例数据、筛选 notebook |
+| 数据归档 | <https://doi.org/10.5281/zenodo.10095879> | `working_example`、`notebooks`、12M 预测 |
+| Nature Protocols 教程 | <https://github.com/felixjwong/protocol> | 小规模端到端工作示例 |
 
 ## 数据、代码与许可
 
@@ -216,7 +268,7 @@ E0 的官方门槛命令、Chemprop 的两个本地补丁（Windows 下 `num_wor
 | 本仓库代码（`code/`、`unified/`、`solubility_cpu/`、`tests/` 下的脚本） | MIT，见 [`LICENSE`](LICENSE) |
 | 报告、图、结果整理（`report.md`、`supplement.md`、`figures/`、`数据与结果说明.md`） | CC BY 4.0，见 [`LICENSE-REPORT.md`](LICENSE-REPORT.md) |
 | [溶解度示例数据](https://github.com/chemprop/chemprop/blob/v2.3.1/tests/data/regression.csv) | Chemprop v2.3.1 示例，沿用上游来源及使用条件 |
-| Wong 原始数据、官方 checkpoint、官方 notebook | 归 Wong et al. / Zenodo 原条目所有；代码为 MIT，数据使用请遵循原条目说明 |
+| Wong 原始数据、官方 checkpoint、官方 notebook | 归 Wong et al. / Zenodo 原条目所有。代码为 MIT，数据使用请遵循原条目说明 |
 | `paper/` 中的 PDF | 第三方作者稿（MIT DSpace，CC BY-NC-SA）；**不在本仓库许可范围内** |
 
 如果复用本仓库的代码或结果，请同时引用相应的原论文与本仓库。溶解度实验以 [Yang 等（2019）](https://doi.org/10.1021/acs.jcim.9b00237)和 [Gilmer 等（2017）](https://proceedings.mlr.press/v70/gilmer17a.html)为方法参考。
@@ -235,7 +287,7 @@ E0 的官方门槛命令、Chemprop 的两个本地补丁（Windows 下 `num_wor
 }
 ```
 
-本仓库：
+本仓库的引用信息见 [CITATION.cff](CITATION.cff)。
 
 ```bibtex
 @misc{group07wongrepro2026,
