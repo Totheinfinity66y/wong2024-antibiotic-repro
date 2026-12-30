@@ -87,15 +87,16 @@ python -m unified.import_gpu runs/gpu/export/gnn-results.zip
 python -m unified.evaluate --out runs/verified
 ```
 
-默认须有 108 个合格拟合。`--partial` 允许中途检查，`--only esol` 可单独核验回归。正式发布前在新目录汇总，检查状态并将表格复制到 `results/unified/`。`python -m unified.plot` 只读已发布的汇总表，重画图 6。
+默认须有 108 个合格拟合。`--partial` 允许中途检查，`--only esol` 可单独核验回归。正式发布前在新目录汇总，检查状态并将表格复制到 `results/unified/`。核对无误后执行 `python -m unified.verify_top50`，它会读取完整的抗菌拟合结果并写出第 50 名并列敏感性表。`python -m unified.plot` 从已发布的逐划分表重画图 6。
 
 | 文件 | 统计单位和解释 |
 |---|---|
-| [jobs.csv](../results/unified/jobs.csv) · [status.csv](../results/unified/status.csv) | 计划和完成标记。0 表示尚未合并合格结果 |
+| [jobs.csv](../results/unified/jobs.csv) · [status.csv](../results/unified/status.csv) | 计划和完成标记。1 表示已校验，0 表示仍缺合格结果 |
 | [provenance.csv](../results/unified/provenance.csv) | 每次拟合的环境、行号与预测校验值 |
 | [per_run.csv](../results/unified/per_run.csv) | 一行是一项训练或同数据、同模型的三成员预测均值 `mean3`。空格表示不适用 |
 | [by_split.csv](../results/unified/by_split.csv) | 每个划分内三个单模型分数的均值与样本 SD，集成分数，集成减单模型均值 |
 | [summary.csv](../results/unified/summary.csv) | 先在每份数据内平均，再对三份数据等权汇总。`between_split_sd` 为三份均值的样本 SD，`within_train_sd_rms` 为三份训练方差平均值的平方根 |
+| [cutoff_sensitivity.csv](../results/unified/cutoff_sensitivity.csv) | 每次单模型拟合固定所有高于第 50 名分数的样本，分别计算边界同分的所有取舍下，阳性数和活性骨架数的最小值与最大值。参见 [verify_top50.py](verify_top50.py) |
 | [共同测试](../results/unified/common_test.csv) · [来源组合](../results/unified/common_blocks.csv) | 同一分子在随机和骨架留出中各取一次真实留出预测。前表列出六种取用次序，后表固定 7、21、84 并按来源组合分别计分 |
 | [overlap.csv](../results/unified/overlap.csv) · [划分内均值](../results/unified/overlap_by_split.csv) · [汇总](../results/unified/overlap_summary.csv) | 同一测试集内比较单模型 Top-50。两名单均为空时 Jaccard 未定义。每份划分内先汇总三对同模型或九对跨模型，再跨划分平均 |
 
