@@ -6,6 +6,12 @@ __pycache__/
 _cache/
 runs/
 logs/
+# Only the archived CPU summary and reproducibility metadata are versioned.
+/solubility_cpu/data/*.csv
+!/solubility_cpu/data/regression.csv
+/solubility_cpu/**/*.pt
+/solubility_cpu/**/*.ckpt
+/solubility_cpu/*.zip
 
 # Large intermediate data (regenerate with the scripts)
 data/features/

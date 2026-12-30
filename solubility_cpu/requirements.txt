@@ -1,0 +1,10 @@
+# Python 3.11. Original CPU environment, separate from requirements-unified.txt.
+# Install the CPU build of torch first as described in README.md.
+torch==2.15.0
+chemprop==2.3.1
+rdkit==2026.9.2
+lightning==2.6.6
+pandas==3.1.2
+numpy==2.4.6
+scikit-learn==1.9.1
+matplotlib==3.10.7

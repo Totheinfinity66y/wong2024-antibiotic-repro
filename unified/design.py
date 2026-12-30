@@ -36,6 +36,9 @@ def fingerprint(indices):
 def read_source(task, base=ROOT / "data"):
     name, expected = FILES[task]
     src = base / name
+    bundled = ROOT / "solubility_cpu/data/regression.csv"
+    if task == "esol" and base == ROOT / "data" and not src.exists() and bundled.is_file():
+        src = bundled
     if task == "esol" and not src.exists():
         url = "https://raw.githubusercontent.com/chemprop/chemprop/v2.3.1/tests/data/regression.csv"
         with urlopen(url, timeout=45) as response:

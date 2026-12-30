@@ -18,7 +18,7 @@ python -m unittest discover -s tests -v
 ```
 
 - 抗菌活性使用仓库中的 [clean_train.csv](../data/clean_train.csv)，39,124 行。283 行未标注名单不参与训练或评价。
-- 溶解度使用 Chemprop [v2.3.1 测试数据](https://github.com/chemprop/chemprop/blob/v2.3.1/tests/data/regression.csv)的 500 行样例。首次运行会下载并校验。离线时可预置为 `data/solubility500.csv`。数据版本与图编码库版本分别固定。
+- 溶解度使用 Chemprop [v2.3.1 测试数据](https://github.com/chemprop/chemprop/blob/v2.3.1/tests/data/regression.csv)的 500 行样例。默认优先读取 `data/solubility500.csv`，否则直接使用仓库内[同一原文件](../solubility_cpu/data/regression.csv)。两个文件都缺失时才从上游下载，三种来源均校验同一摘要。数据版本与图编码库版本分别固定。
 - 两个源文件统一换行后核对 SHA-256。[manifest.json](../results/unified/manifest.json) 记录源文件摘要和本次压缩文件摘要。跨平台比较成员时以 [splits.csv](../results/unified/splits.csv) 的行号摘要为准。行号从 0 起算，按升序排列后转为小端有符号 64 位整数再计算 SHA-256。
 - `runs/design/` 保存两个带分组、标签和分配列的 `.csv.gz`、图数组和任务清单。每个划分只生成一次。`full` 为完整训练集，`matched` 中的 `drop` 表示从对应训练集移出的记录。验证和测试样本保留原位。`split_overlap.csv` 检查不同骨架测试集之间的重叠。`shared_keys` 在 `splits.csv` 内指同次训练与测试之间的重叠。
 - 单元测试在图编码后运行。测试涵盖重复结构、空键、数据交叉、标签置换、测试行号、AP 重加权、Top-50 并列、等命中数参照、缺失任务和 Chemprop 前向值与梯度对照。新协议的网络执行器为 [network.py](network.py)，对照对象是 Chemprop 2.2.1 同权重的有向键层、归一化聚合和预测头。此项检查不保证不同设备和库版本上的完整训练逐位相等。
@@ -111,3 +111,18 @@ python -m unified.legacy --root /path/to/old/project --out runs/rechecked-legacy
 ```
 
 公开仓库中的四份历史复核表可直接阅览。[训练配置表](../results/legacy_training.csv)只保留九个参数字段及划分标记，不含本机路径。只有六行汇总均值时无法恢复命中分子身份。重训的预测应另存，便于与历史记录核对。
+
+## 6　核验已经完成的训练
+
+[组员 CPU 复现](../solubility_cpu/README.md)和统一实验分别保存原始运行记录。对照两版时，运行 [reconcile.py](reconcile.py) 检查样本、划分摘要、验证选轮和逐条预测。用 [replay.py](replay.py) 对完整的统一实验复算 11 张评价表。两个命令均不反序列化模型，不需要 GPU。仅需 NumPy、pandas 和 scikit-learn。
+
+```bash
+python -m unified.reconcile --cpu /path/to/dmpnn_repro
+python -m unified.replay --design /path/to/runs/design --runs /path/to/runs/unified
+```
+
+若使用组内归档的 `Wong_ESOL_108.zip`，解压目录下直接包含 `design/` 与 `unified/`，将第二条命令的路径替换为这两个目录。
+
+第一条命令读取组员原始目录中的 `data/` 和 `runs/`。第二条使用原训练的 `design/` 与 `unified/`，先从固定键重新生成分组并核对源表、行号及任务清单，再逐次检查预测 SHA-256 和验证选轮。复算使用临时目录。若要留存表格，可指定 `--out runs/replay`，路径须尚未使用。新训练的耗时和预测会变，用第 4 节的 `unified.evaluate` 另行评分。
+
+只持有公开仓库时，运行 `python -m unittest discover -s tests -p "test_published.py" -v` 即可校验公开表格之间的数值关系。

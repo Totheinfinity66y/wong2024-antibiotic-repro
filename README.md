@@ -1,19 +1,22 @@
 # 分子性质预测中的骨架外推与候选选择
 
 > 机器学习课程第三次作业 · 第 07 组
-> 蒋卓睿 524731910013 · 郭佳熹 524080910034 · 赵一鸿 525080910045
+> 蒋卓睿 · 郭佳熹 · 赵一鸿
 
-[Wong 复现报告](report.md) · [跨任务补充研究](supplement.md) · [新实验运行说明](unified/README.md) · [汇总结果](results/unified/summary.csv) · [原版数据索引](数据与结果说明.md)
+[跨任务研究](supplement.md) · [统一实验主表](results/unified/summary.csv) · [Wong 复现](report.md) · [CPU 溶解度复现](solubility_cpu/report.md) · [数据索引](数据与结果说明.md)
 
 **在相同筛选预算下，一份名单能命中多少活性分子，又能覆盖多少种骨架？** 本组用 Wong 等公开的金黄色葡萄球菌活性数据评价排序和名单，用组员的 500 行水溶解度样例检验换成骨架留出后回归误差的变化。
 
-## 两套结果如何阅读
+## 三组实验与数据入口
 
 | 研究 | 样本与重复单位 | 可以回答的问题 |
 |---|---|---|
+| [CPU 溶解度 A–D](solubility_cpu/README.md) | 500 行。固定种子 42 比较训练预算，另做六份留出，每份各训练一次图模型和森林 | 增加训练轮次会怎样改变同集排名？骨架留出是否也会影响回归？ |
 | [原版 E0–E3](report.md) | 核验官方计算示例。E2 用三份分层随机划分和一份固定骨架划分 | 在固定测试集上，不同方法会选出相同的分子吗？ |
 | [原始预测复核](results/legacy_rows.csv) | 18 份既有预测，逐一对齐测试标签 | 命中的活性分子覆盖多少个非空骨架？名单差异是否超过同一模型重训的变化？ |
 | [统一协议](supplement.md) | 每项任务各三份随机、三份骨架留出。每份数据、每种模型各训练三次 | 更换数据划分和重新训练分别引入多大波动？控制阳性数与阳性率后还观察到多少差异？ |
+
+跨任务比较采用下方的**统一协议**。复现原作业时按各自报告读取原版分数。同一份测试数据上的单次训练、三次训练均值和三成员集成分别列出。
 
 ## 统一协议结果
 
@@ -33,6 +36,21 @@
 ![前 50 名中实际与等命中数下的预期骨架覆盖](figures/fig6_active_coverage.svg)
 
 图中实心点为命中阳性中的不同非空骨架数。空心圈为在同一测试集中随机抽取相同数量阳性时的期望。在三份骨架留出中，两种模型的实际覆盖均低于各自的参照。
+
+## 组员 CPU 复现与统一实验的对照
+
+使用同一份 [500 行溶解度样例](solubility_cpu/data/regression.csv)。组员实验 D 与统一实验的六份划分逐行相同，18 组训练、验证和测试行号摘要全部匹配。下表比较各自的单模型 RMSE，数值越低越好。
+
+| 模型 | CPU 随机 | 统一随机 | CPU 骨架 | 统一骨架 |
+|---|---:|---:|---:|---:|
+| D-MPNN | 0.6915 | 0.6926 | 0.8389 | 0.8444 |
+| Morgan+RF | 1.5096 | 1.5203 | 1.6415 | 1.6433 |
+
+[逐划分对照](results/solubility_comparison.csv)保留两版的 RMSE、MAE 及差值。CPU 复现中划分种子也用于训练。统一实验在每份划分上各训练三次。D-MPNN 的实现和软件版本也有差异，无法将差值单独归因于硬件。
+
+[组员实验 A–C](solubility_cpu/runs/paired_scores.csv)单独使用种子 42。在同一批 50 条测试记录上，5 轮 D-MPNN 的 RMSE 为 1.4735，森林为 1.3593。训练预算增加到 50 轮后，验证集选中的第 33 轮为 0.7032。这组对照不进入实验 D 的平均值。
+
+[CPU 运行与核验](solubility_cpu/README.md) · [实验 D 逐次结果](solubility_cpu/runs/split_study/scores.csv) · [跨种子汇总](solubility_cpu/runs/split_study/summary.csv) · [统一实验指南](unified/README.md)
 
 ## 论文
 
@@ -91,7 +109,13 @@ Wong, F., Zheng, E.J., Valeri, J.A. et al. **Discovery of a structural class of 
 
 ## 如何复现
 
-补充研究使用独立的 Python 环境，从 `data/clean_train.csv` 和固定版本的溶解度样例开始。无需取回旧检查点。[运行指南](unified/README.md)包含 CPU、Kaggle 私有 GPU、合并验证和历史复核命令。公开结果以汇总表和校验值提供，模型及完整逐分子预测留在运行环境。
+从仓库根目录运行下面的命令即可交叉核对原版 E2、组员 CPU 实验和统一实验的公开表格。只需要 NumPy 和 pandas，不涉及训练。
+
+```bash
+python -m unittest discover -s tests -p "test_published.py" -v
+```
+
+三个训练环境分别对应 Wong 的 Chemprop v1、[组员 CPU 复现](solubility_cpu/README.md)的 Chemprop 2.3.1、[统一协议](unified/README.md)的 Chemprop 2.2.1 特征编码和 PyTorch 实现。建议分开安装。公开结果以汇总表和校验值提供，模型及完整逐分子预测留在运行环境。
 
 以下命令只用于原始 E0–E3。原版代码见 [code](code/README.md)，对应图表见 [figures](figures/) 和 [results](results/)。
 
@@ -169,12 +193,13 @@ E0 的官方门槛命令、Chemprop 的两个本地补丁（Windows 下 `num_wor
 
 | 内容 | 许可 |
 |---|---|
-| 本仓库代码（`code/`、`unified/`、`tests/`） | MIT，见 [`LICENSE`](LICENSE) |
+| 本仓库代码（`code/`、`unified/`、`solubility_cpu/`、`tests/` 下的脚本） | MIT，见 [`LICENSE`](LICENSE) |
 | 报告、图、结果整理（`report.md`、`supplement.md`、`figures/`、`数据与结果说明.md`） | CC BY 4.0，见 [`LICENSE-REPORT.md`](LICENSE-REPORT.md) |
-| 原始数据、官方 checkpoint、官方 notebook | 归 Wong et al. / Zenodo 原条目所有；代码为 MIT，数据使用请遵循原条目说明 |
+| [溶解度示例数据](https://github.com/chemprop/chemprop/blob/v2.3.1/tests/data/regression.csv) | Chemprop v2.3.1 示例，沿用上游来源及使用条件 |
+| Wong 原始数据、官方 checkpoint、官方 notebook | 归 Wong et al. / Zenodo 原条目所有；代码为 MIT，数据使用请遵循原条目说明 |
 | `paper/` 中的 PDF | 第三方作者稿（MIT DSpace，CC BY-NC-SA）；**不在本仓库许可范围内** |
 
-如果复用本仓库的代码或结果，请同时引用原论文与本仓库（见下）。
+如果复用本仓库的代码或结果，请同时引用相应的原论文与本仓库。溶解度实验以 [Yang 等（2019）](https://doi.org/10.1021/acs.jcim.9b00237)和 [Gilmer 等（2017）](https://proceedings.mlr.press/v70/gilmer17a.html)为方法参考。
 
 ## 引用
 
